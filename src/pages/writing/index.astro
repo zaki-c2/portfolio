@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+
+const writeups = (await getCollection('writeups', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+<h1>Writing</h1>
+<ul>
+  {writeups.map((w) => (
+        <li><a href={`/writing/${w.id}`}>{w.data.title}</a>: {w.data.summary}</li>
+  ))}
+</ul>
