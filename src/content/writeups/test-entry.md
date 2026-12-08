@@ -5,6 +5,7 @@ type: writeup
 platform: THM
 tags: [test]
 summary: Placeholder to check the system works. Delete later.
+featured: true
 ---
 
 ## Context

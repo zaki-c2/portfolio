@@ -1,0 +1,70 @@
+:root {
+  /* Colors (temporary placeholders, you choose the real ones next) */
+    color-scheme: dark;
+  --bg: #04070d;
+  --surface: #0a1018;
+  --text: #dfe7f1;
+  --muted: #8794a8;
+  --line: #141c28;
+  --link: #8fb4e8;
+  --highlight: #58b0e0;
+  --accent-deep: #5b7fe8;
+
+  /* Fonts (system fonts for now) */
+  --font-body: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-heading: 'Michroma', 'IBM Plex Mono', sans-serif;
+
+  /* Spacing and width */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 2rem;
+  --space-4: 4rem;
+  --content-width: 44rem;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+nav {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+main {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+}
+
+h1 { font-size: clamp(1.5rem, 4vw, 2.25rem); }
+h2 { font-size: clamp(1.1rem, 2.5vw, 1.4rem); }
+
+a {
+  color: var(--link);
+  text-decoration-color: var(--accent-deep);
+  text-underline-offset: 0.2em;
+}
+
+a:hover,
+a:focus-visible {
+  color: var(--highlight);
+}
