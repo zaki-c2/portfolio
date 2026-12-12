@@ -1,0 +1,57 @@
+---
+import site from '../data/site.json';
+---
+<header class="site-header">
+  <a class="wordmark" href="/">{site.shortName}</a>
+  <button
+    type="button"
+    class="menu-button"
+    aria-controls="site-menu"
+    aria-expanded="false"
+    data-menu-open-button
+  >
+    Menu
+  </button>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .wordmark {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .wordmark:hover,
+  .wordmark:focus-visible {
+    color: var(--highlight);
+  }
+
+  .menu-button {
+    font: inherit;
+    font-size: 0.8rem;
+    color: var(--link);
+    background: none;
+    border: 1px solid var(--accent-deep);
+    border-radius: 4px;
+    padding: 0.35rem 0.9rem;
+    cursor: pointer;
+  }
+
+  .menu-button:hover,
+  .menu-button:focus-visible {
+    color: var(--highlight);
+    border-color: var(--highlight);
+  }
+</style>

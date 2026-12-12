@@ -1,0 +1,162 @@
+---
+import menu from '../data/menu.json';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) =>
+  href === '/' ? path === '/' : path.startsWith(href);
+---
+<div class="scrim" data-menu-close></div>
+
+<aside class="menu" id="site-menu" aria-label="Site menu">
+  <div class="menu-top">
+    <span class="menu-label">Menu</span>
+    <button type="button" class="menu-close" data-menu-close>Close</button>
+  </div>
+  <nav aria-label="Main">
+    <ul>
+      {menu.items.map((item) => (
+        <li>
+          <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</aside>
+
+<style>
+  .scrim {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: var(--menu-width);
+    visibility: hidden;
+  }
+
+  :global(html[data-menu-open]) .scrim {
+    visibility: visible;
+  }
+
+  .menu {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--menu-width);
+    padding: var(--space-3);
+    overflow-y: auto;
+    background: var(--surface);
+    border-left: 1px solid var(--accent-deep);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.35s ease, visibility 0s linear 0.35s;
+  }
+
+  :global(html[data-menu-open]) .menu {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.35s ease, visibility 0s;
+  }
+
+  .menu-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-3);
+  }
+
+  .menu-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .menu-close {
+    font: inherit;
+    font-size: 0.8rem;
+    color: var(--link);
+    background: none;
+    border: 1px solid var(--accent-deep);
+    border-radius: 4px;
+    padding: 0.3rem 0.7rem;
+    cursor: pointer;
+  }
+
+  .menu-close:hover,
+  .menu-close:focus-visible {
+    color: var(--highlight);
+    border-color: var(--highlight);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  li a {
+    display: block;
+    padding: var(--space-2) 0;
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    letter-spacing: 0.06em;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  li a:hover,
+  li a:focus-visible {
+    color: var(--highlight);
+  }
+
+  li a[aria-current='page'] {
+    color: var(--link);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu,
+    :global(html[data-menu-open]) .menu {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const page = document.getElementById('page');
+  const menu = document.getElementById('site-menu');
+  const openButton = document.querySelector<HTMLButtonElement>('[data-menu-open-button]');
+  const closers = document.querySelectorAll<HTMLElement>('[data-menu-close]');
+  const closeButton = document.querySelector<HTMLButtonElement>('.menu-close');
+
+  function setOpen(open: boolean) {
+    if (!page || !menu || !openButton) return;
+    root.toggleAttribute('data-menu-open', open);
+    openButton.setAttribute('aria-expanded', String(open));
+    page.inert = open;
+    menu.inert = !open;
+    if (open) {
+      closeButton?.focus();
+    } else {
+      openButton.focus();
+    }
+  }
+
+  if (menu) menu.inert = true;
+
+  openButton?.addEventListener('click', () => setOpen(true));
+  closers.forEach((el) => el.addEventListener('click', () => setOpen(false)));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && root.hasAttribute('data-menu-open')) {
+      setOpen(false);
+    }
+  });
+</script>

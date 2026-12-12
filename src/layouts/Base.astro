@@ -1,8 +1,12 @@
 ---
-import '../styles/global.css';
 import '@fontsource/michroma';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Menu from '../components/Menu.astro';
+
 interface Props {
   title: string;
   description?: string;
@@ -14,18 +18,18 @@ const { title, description = '' } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex, nofollow" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
   </head>
   <body>
-    <nav>
-      <a href="/">Home</a>
-      <a href="/writing">Writing</a>
-      <a href="/about">About</a>
-      <a href="/contact">Contact</a>
-    </nav>
-    <main>
-      <slot />
-    </main>
+    <div class="page" id="page">
+      <Header />
+      <main>
+        <slot />
+      </main>
+      <Footer />
+    </div>
+    <Menu />
   </body>
 </html>

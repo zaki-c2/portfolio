@@ -10,4 +10,28 @@ featured: true
 
 ## Context
 
-This is placeholder text.
+Placeholder text with a [link](/about) and `inline code`.
+
+## Method
+
+1. First step in a numbered list
+2. Second step
+3. Third step
+
+- A bullet point
+- Another bullet point
+
+> A quote or note, styled like a margin comment.
+
+```bash
+echo "code block test"
+```
+
+| Tool | Purpose |
+| --- | --- |
+| Wireshark | Packet analysis |
+| Volatility | Memory forensics |
+
+### A smaller heading
+
+Closing paragraph.

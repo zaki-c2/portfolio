@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+---
+<Base title="Lab">
+  <h1>Lab</h1>
+
+  <Section title="Experience">
+    <div class="grid">
+      <Card title="Placeholder entry" meta="Placeholder place · 2026">
+        Short placeholder description.
+      </Card>
+      <Card title="Another entry" meta="Placeholder place · 2026">
+        Another short line.
+      </Card>
+      <Card title="Entry with a link" meta="Placeholder · 2026" href="/about" />
+    </div>
+  </Section>
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  }
+</style>

@@ -1,6 +1,7 @@
 :root {
-  /* Colors (temporary placeholders, you choose the real ones next) */
-    color-scheme: dark;
+  color-scheme: dark;
+
+  /* Colors */
   --bg: #04070d;
   --surface: #0a1018;
   --text: #dfe7f1;
@@ -10,7 +11,7 @@
   --highlight: #58b0e0;
   --accent-deep: #5b7fe8;
 
-  /* Fonts (system fonts for now) */
+  /* Fonts */
   --font-body: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --font-heading: 'Michroma', 'IBM Plex Mono', sans-serif;
 
@@ -20,6 +21,8 @@
   --space-3: 2rem;
   --space-4: 4rem;
   --content-width: 44rem;
+
+    --menu-width: min(22rem, 88vw);
 }
 
 *, *::before, *::after {
@@ -35,14 +38,9 @@ body {
   line-height: 1.6;
 }
 
-nav {
-  display: flex;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--line);
-}
-
 main {
+  flex: 1;
+  width: 100%;
   max-width: var(--content-width);
   margin: 0 auto;
   padding: var(--space-4) var(--space-3);
@@ -67,4 +65,87 @@ a {
 a:hover,
 a:focus-visible {
   color: var(--highlight);
+}
+
+/* Writeup body text */
+.prose > * + * { margin-top: 1.25em; }
+.prose h2 { margin-top: 2.5em; }
+.prose h3 { margin-top: 2em; font-size: 1rem; }
+
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 0.4em; }
+
+.prose code {
+  font-size: 0.9em;
+  background: var(--surface);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+}
+
+.prose pre {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: var(--space-2);
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.prose pre code { background: none; padding: 0; }
+
+.prose blockquote {
+  margin-left: 0;
+  padding-left: var(--space-2);
+  border-left: 2px solid var(--accent-deep);
+  color: var(--muted);
+}
+
+.prose hr { border: 0; border-top: 1px solid var(--line); }
+.prose img { max-width: 100%; height: auto; border-radius: 6px; }
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.prose th, .prose td {
+  text-align: left;
+  padding: 0.5em 0.75em;
+  border-bottom: 1px solid var(--line);
+}
+
+.prose pre {
+  background: var(--surface) !important;
+}
+
+.prose strong,
+.prose th {
+  font-weight: 500;
+}
+
+/* Page container that the menu pushes aside */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+html[data-menu-open] {
+  overflow: hidden;
+}
+
+html[data-menu-open] .page {
+  transform: translateX(calc(-1 * var(--menu-width)));
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    transition: none;
+  }
 }

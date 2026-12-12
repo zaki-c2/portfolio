@@ -1,0 +1,52 @@
+---
+interface Props {
+  title: string;
+  meta?: string;
+  href?: string;
+}
+const { title, meta, href } = Astro.props;
+---
+<article class="card">
+  <h3>{href ? <a href={href}>{title}</a> : title}</h3>
+  {meta && <p class="meta">{meta}</p>}
+  <div class="body"><slot /></div>
+</article>
+
+<style>
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: var(--space-2);
+  }
+
+  .card h3 {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .card h3 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .card h3 a:hover,
+  .card h3 a:focus-visible {
+    color: var(--highlight);
+  }
+
+  .meta {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .body {
+    margin-top: var(--space-1);
+    font-size: 0.9rem;
+  }
+
+  .body:empty {
+    display: none;
+  }
+</style>
