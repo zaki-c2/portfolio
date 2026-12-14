@@ -1,0 +1,54 @@
+---
+import highlights from '../data/highlights.json';
+import site from '../data/site.json';
+import { entries } from '../lib/content';
+import type { CollectionKey } from 'astro:content';
+
+// A label shows when at least one matching entry exists.
+// The count shows only when it reaches site.json "highlightsMinCount".
+const items: { label: string; count: string }[] = [];
+for (const h of highlights.items) {
+  const all = await entries(h.collection as CollectionKey);
+  const where = (h as { where?: Record<string, string> }).where;
+  const n = all.filter((e) =>
+    !where || Object.entries(where).every(([k, v]) => (e.data as Record<string, unknown>)[k] === v),
+  ).length;
+  if (n > 0) {
+    items.push({ label: h.label, count: n >= site.highlightsMinCount ? `${n} ${h.unit}` : '' });
+  }
+}
+---
+{items.length > 0 && (
+  <ul class="highlights" aria-label="Highlights">
+    {items.map((item) => (
+      <li>
+        <span class="label">{item.label}</span>
+        {item.count && <span class="count">{item.count}</span>}
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .highlights {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: var(--space-4) 0 0;
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .highlights li {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+  }
+
+  .count {
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+</style>

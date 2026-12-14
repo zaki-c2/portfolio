@@ -1,8 +1,10 @@
 {
   "items": [
     { "label": "Home", "href": "/" },
-    { "label": "Writing", "href": "/writing" },
-    { "label": "About", "href": "/about" },
-    { "label": "Contact", "href": "/contact" }
+    { "label": "Writing", "href": "/writing", "requires": ["writeups", "articles"] },
+    { "label": "Credentials", "href": "/credentials", "requires": ["certifications", "skills", "education"] },
+    { "label": "Experience", "href": "/experience", "requires": ["experience", "competitions", "community"] },
+    { "label": "About", "href": "/about", "requires": ["about", "roadmap"] },
+    { "label": "Contact", "href": "/contact", "requires": ["contact"] }
   ]
 }

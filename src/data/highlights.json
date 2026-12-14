@@ -1,0 +1,8 @@
+{
+  "items": [
+    { "label": "Cloud Security", "collection": "writeups", "where": { "domain": "cloud" }, "unit": "writeups" },
+    { "label": "Forensics", "collection": "writeups", "where": { "domain": "dfir" }, "unit": "writeups" },
+    { "label": "Certifications", "collection": "certifications", "where": { "status": "earned" }, "unit": "earned" },
+    { "label": "Competitions", "collection": "competitions", "unit": "events" }
+  ]
+}

@@ -1,15 +1,129 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getCollection } from 'astro:content';
+import Section from '../../components/Section.astro';
+import Card from '../../components/Card.astro';
+import TagList from '../../components/TagList.astro';
+import { entries, byDateDesc, domainLabel, fmtDay, capitalize } from '../../lib/content';
 
-const writeups = (await getCollection('writeups', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const writeups = byDateDesc(await entries('writeups'));
+const articles = byDateDesc(await entries('articles'));
+if (!writeups.length && !articles.length) return Astro.rewrite('/404');
+
+const domainKeys = [...new Set(writeups.map((w) => w.data.domain))];
+const both = writeups.length > 0 && articles.length > 0;
 ---
 <Base title="Writing">
   <h1>Writing</h1>
-  <ul>
-    {writeups.map((w) => (
-      <li><a href={`/writing/${w.id}`}>{w.data.title}</a>: {w.data.summary}</li>
-    ))}
-  </ul>
+
+  {writeups.length > 0 && (
+    <section class={both ? 'block' : ''}>
+      {both && <h2>Writeups</h2>}
+
+      {domainKeys.length > 1 && (
+        <div class="filter" data-filter hidden role="group" aria-label="Filter by domain">
+          <button type="button" data-domain="all" aria-pressed="true">All</button>
+          {domainKeys.map((key) => (
+            <button type="button" data-domain={key} aria-pressed="false">{domainLabel(key)}</button>
+          ))}
+        </div>
+      )}
+
+      <ul class="card-list" data-list>
+        {writeups.map((w) => (
+          <li data-domain={w.data.domain}>
+            <Card
+              title={w.data.title}
+              meta={`${fmtDay(w.data.date)} · ${w.data.platform} · ${domainLabel(w.data.domain)} · ${capitalize(w.data.type)}`}
+              href={`/writing/${w.id}`}
+            >
+              <p class="summary">{w.data.summary}</p>
+              <TagList items={w.data.tags} label="Tags" />
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {articles.length > 0 && (
+    <Section title="Articles & research">
+      <ul class="card-list">
+        {articles.map((a) => (
+          <li>
+            <Card
+              title={a.data.title}
+              meta={[fmtDay(a.data.date), a.data.venue, capitalize(a.data.kind)].filter(Boolean).join(' · ')}
+              href={a.data.url}
+            >
+              {a.data.summary}
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )}
 </Base>
+
+<style>
+  .block h2 {
+    margin: var(--space-3) 0 var(--space-2);
+  }
+
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: var(--space-2) 0;
+  }
+
+  .filter[hidden] {
+    display: none;
+  }
+
+  .filter button {
+    font: inherit;
+    font-size: 0.8rem;
+    color: var(--link);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.3rem 0.8rem;
+    cursor: pointer;
+  }
+
+  .filter button[aria-pressed='true'] {
+    border-color: var(--accent-deep);
+    color: var(--highlight);
+  }
+
+  .filter button:hover {
+    color: var(--highlight);
+  }
+
+  .summary {
+    margin: 0 0 var(--space-1);
+  }
+
+  [data-list] > li[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filter]');
+  const rows = document.querySelectorAll<HTMLElement>('[data-list] > li');
+
+  if (bar) {
+    bar.hidden = false;
+    const buttons = bar.querySelectorAll<HTMLButtonElement>('button');
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const wanted = button.dataset.domain;
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        rows.forEach((row) => {
+          row.hidden = wanted !== 'all' && row.dataset.domain !== wanted;
+        });
+      });
+    });
+  }
+</script>

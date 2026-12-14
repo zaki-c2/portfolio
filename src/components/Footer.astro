@@ -1,10 +1,16 @@
 ---
 import site from '../data/site.json';
+import { hasContent } from '../lib/content';
 const year = new Date().getFullYear();
+const showMuseum = (await hasContent('museum')) || (await hasContent('stats'));
+const showContact = await hasContent('contact');
 ---
 <footer class="site-footer">
   <small>© {year} {site.name}</small>
-  <a href="/contact">Contact</a>
+  <nav class="links" aria-label="Footer">
+    {showMuseum && <a href="/museum">Visit {site.museum.label.toLowerCase()}</a>}
+    {showContact && <a href="/contact">Contact</a>}
+  </nav>
 </footer>
 
 <style>
@@ -18,6 +24,12 @@ const year = new Date().getFullYear();
     border-top: 1px solid var(--line);
     color: var(--muted);
     font-size: 0.8rem;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
   }
 
   .site-footer a {

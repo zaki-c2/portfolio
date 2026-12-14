@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+import site from '../data/site.json';
+import { entries, byDateDesc, fmtDay, fmtMonth } from '../lib/content';
+
+const stats = await entries('stats');
+const items = byDateDesc(await entries('museum'));
+if (!stats.length && !items.length) return Astro.rewrite('/404');
+---
+<Base title={site.museum.label}>
+  <h1>{site.museum.label}</h1>
+
+  {stats.length > 0 && (
+    <Section title="Stats">
+      <div class="card-grid">
+        {stats.map((s) => (
+          <Card title={s.data.platform} meta={`Updated ${fmtDay(s.data.updated)}`} href={s.data.profileUrl}>
+            <dl class="stats">
+              {s.data.items.map((i) => (
+                <>
+                  <dt>{i.label}</dt>
+                  <dd>{i.value}</dd>
+                </>
+              ))}
+            </dl>
+          </Card>
+        ))}
+      </div>
+    </Section>
+  )}
+
+  {items.length > 0 && (
+    <Section title="Badges">
+      <ul class="badges">
+        {items.map((m) => (
+          <li>
+            <figure>
+              <img src={m.data.image} alt={m.data.alt ?? ''} width="160" height="160" loading="lazy" decoding="async" />
+              <figcaption>
+                {m.data.title}
+                {m.data.date && <span>{fmtMonth(m.data.date)}</span>}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )}
+</Base>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem var(--space-2);
+    margin: 0;
+  }
+
+  .stats dt {
+    color: var(--muted);
+  }
+
+  .stats dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  .badges {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+  }
+
+  figure {
+    margin: 0;
+    text-align: center;
+  }
+
+  img {
+    width: 100%;
+    max-width: 8rem;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+  }
+
+  figcaption {
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+  }
+
+  figcaption span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+</style>

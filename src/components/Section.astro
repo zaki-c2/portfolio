@@ -2,11 +2,16 @@
 interface Props {
   title: string;
   id?: string;
+  href?: string;
+  linkLabel?: string;
 }
-const { title, id } = Astro.props;
+const { title, id, href, linkLabel = 'View all' } = Astro.props;
 ---
 <section class="section" id={id}>
-  <h2>{title}</h2>
+  <div class="head">
+    <h2>{title}</h2>
+    {href && <a href={href}>{linkLabel}</a>}
+  </div>
   <slot />
 </section>
 
@@ -15,7 +20,20 @@ const { title, id } = Astro.props;
     margin-top: var(--space-4);
   }
 
-  .section h2 {
-    margin: 0 0 var(--space-2);
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+
+  .head h2 {
+    margin: 0;
+  }
+
+  .head a {
+    font-size: 0.8rem;
   }
 </style>

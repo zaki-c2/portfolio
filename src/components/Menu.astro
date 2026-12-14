@@ -1,5 +1,7 @@
 ---
-import menu from '../data/menu.json';
+import { getMenu } from '../lib/content';
+
+const items = await getMenu();
 
 const path = Astro.url.pathname;
 const isCurrent = (href: string) =>
@@ -14,7 +16,7 @@ const isCurrent = (href: string) =>
   </div>
   <nav aria-label="Main">
     <ul>
-      {menu.items.map((item) => (
+      {items.map((item) => (
         <li>
           <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
             {item.label}

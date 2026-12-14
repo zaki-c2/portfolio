@@ -2,6 +2,7 @@
 title: Test entry
 date: 2026-12-07
 type: writeup
+domain: dfir
 platform: THM
 tags: [test]
 summary: Placeholder to check the system works. Delete later.

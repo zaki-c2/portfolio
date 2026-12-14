@@ -1,21 +1,62 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getCollection, render } from 'astro:content';
+import TagList from '../../components/TagList.astro';
+import { entries } from '../../lib/content';
+import { render as renderEntry } from 'astro:content';
+import { domainLabel, fmtDay, capitalize } from '../../lib/content';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('writeups', ({ data }) => !data.draft);
-  return entries.map((entry) => ({
+  const list = await entries('writeups');
+  return list.map((entry) => ({
     params: { slug: entry.id },
     props: { entry },
   }));
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content } = await renderEntry(entry);
+const d = entry.data;
 ---
-<Base title={entry.data.title} description={entry.data.summary}>
-  <h1>{entry.data.title}</h1>
-    <article class="prose">
+<Base title={d.title} description={d.summary}>
+  <header class="head">
+    <h1>{d.title}</h1>
+    <p class="meta">
+      {[fmtDay(d.date), d.platform, domainLabel(d.domain), capitalize(d.type)].join(' · ')}
+    </p>
+    {d.tags.length > 0 && (
+      <>
+        <p class="small-label">Tags</p>
+        <TagList items={d.tags} label="Tags" />
+      </>
+    )}
+    {d.tools.length > 0 && (
+      <>
+        <p class="small-label">Tools</p>
+        <TagList items={d.tools} label="Tools" />
+      </>
+    )}
+  </header>
+
+  <article class="prose">
     <Content />
   </article>
+
+  <p class="back"><a href="/writing">← All writing</a></p>
 </Base>
+
+<style>
+  .head {
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .head h1 {
+    margin-bottom: 0;
+  }
+
+  .back {
+    margin-top: var(--space-4);
+    font-size: 0.85rem;
+  }
+</style>

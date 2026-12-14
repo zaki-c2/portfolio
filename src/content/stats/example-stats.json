@@ -1,0 +1,1 @@
+{ "platform": "Example: platform", "updated": "2026-12-14", "profileUrl": "https://example.com/profile", "items": [ { "label": "Rank", "value": "Top 5%" }, { "label": "Rooms", "value": 42 }, { "label": "Badges", "value": 12 } ], "draft": true }

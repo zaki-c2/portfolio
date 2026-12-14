@@ -1,0 +1,90 @@
+---
+import site from '../data/site.json';
+import Portrait from './Portrait.astro';
+import TagList from './TagList.astro';
+import { hasContent } from '../lib/content';
+
+const focus = site.focus.trim();
+const tags = site.tags as string[];
+const showWork = (await hasContent('writeups')) || (await hasContent('articles'));
+const showContact = await hasContent('contact');
+const portrait = site.portrait as { shape: 'tall' | 'wide' | 'square'; src: string; alt: string };
+---
+<div class="hero">
+  <div class="portrait-slot">
+    <Portrait shape={portrait.shape} src={portrait.src} alt={portrait.alt} />
+  </div>
+  <div class="text">
+    <h1>{site.name}</h1>
+    {focus && <p class="focus">{focus}</p>}
+    <TagList items={tags} label="Capabilities" />
+    {(showWork || showContact) && (
+      <div class="actions">
+        {showWork && <a class="button primary" href="/writing">View work</a>}
+        {showContact && <a class="button" href="/contact">Contact</a>}
+      </div>
+    )}
+  </div>
+</div>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(9rem, 14rem) 1fr;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .text h1 {
+    margin: 0;
+  }
+
+  .focus {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.1rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-top: var(--space-1);
+  }
+
+  .button {
+    font-size: 0.8rem;
+    color: var(--link);
+    text-decoration: none;
+    border: 1px solid var(--accent-deep);
+    border-radius: 4px;
+    padding: 0.45rem 1rem;
+  }
+
+  .button.primary {
+    border-color: var(--highlight);
+  }
+
+  .button:hover,
+  .button:focus-visible {
+    color: var(--highlight);
+    border-color: var(--highlight);
+  }
+
+  @media (max-width: 40rem) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+
+    .portrait-slot {
+      max-width: 12rem;
+    }
+  }
+</style>

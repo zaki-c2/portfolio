@@ -1,11 +1,39 @@
 ---
 import Base from '../layouts/Base.astro';
+import { contactLinks } from '../lib/content';
+
+const links = contactLinks();
+if (!links.length) return Astro.rewrite('/404');
 ---
 <Base title="Contact">
   <h1>Contact</h1>
-  <ul>
-    <li>Email: placeholder</li>
-    <li>GitHub: placeholder</li>
-    <li>LinkedIn: placeholder</li>
+  <ul class="contact">
+    {links.map((l) => (
+      <li>
+        <span class="label">{l.label}</span>
+        <a href={l.href} rel="me noopener">{l.text}</a>
+      </li>
+    ))}
   </ul>
 </Base>
+
+<style>
+  .contact {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+  }
+
+  .contact li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .label {
+    min-width: 6rem;
+    color: var(--muted);
+  }
+</style>

@@ -1,18 +1,60 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getCollection } from 'astro:content';
+import Hero from '../components/Hero.astro';
+import Highlights from '../components/Highlights.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+import { entries, byDateDesc, byDateAsc, domainLabel, fmtDay, fmtMonth, statusLabel } from '../lib/content';
 
-const featured = (await getCollection('writeups', ({ data }) => data.featured && !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const featured = byDateDesc(await entries('writeups'))
+  .filter((w) => w.data.featured)
+  .slice(0, 3);
+const certs = byDateDesc(await entries('certifications'))
+  .filter((c) => c.data.status === 'earned')
+  .slice(0, 3);
+const now = byDateAsc(await entries('roadmap'))
+  .filter((r) => r.data.status === 'in-progress')
+  .slice(0, 3);
 ---
-<Base title="Home">
-  <h1>Home</h1>
-  <p>Placeholder: your one-line intro goes here.</p>
+<Base>
+  <Hero />
+  <Highlights />
 
-  <h2>Featured writing</h2>
-  <ul>
-    {featured.map((w) => (
-      <li><a href={`/writing/${w.id}`}>{w.data.title}</a>: {w.data.summary}</li>
-    ))}
-  </ul>
+  {featured.length > 0 && (
+    <Section title="Featured writing" href="/writing">
+      <div class="card-grid">
+        {featured.map((w) => (
+          <Card
+            title={w.data.title}
+            meta={`${fmtDay(w.data.date)} · ${domainLabel(w.data.domain)}`}
+            href={`/writing/${w.id}`}
+          >
+            {w.data.summary}
+          </Card>
+        ))}
+      </div>
+    </Section>
+  )}
+
+  {certs.length > 0 && (
+    <Section title="Certifications" href="/credentials">
+      <div class="card-grid">
+        {certs.map((c) => (
+          <Card title={c.data.name} meta={[c.data.issuer, fmtMonth(c.data.date)].filter(Boolean).join(' · ')} />
+        ))}
+      </div>
+    </Section>
+  )}
+
+  {now.length > 0 && (
+    <Section title="Roadmap" href="/about">
+      <div class="card-grid">
+        {now.map((r) => (
+          <Card title={r.data.title} meta={`${statusLabel(r.data.status)} · ${fmtMonth(r.data.date)}`}>
+            {r.data.note}
+          </Card>
+        ))}
+      </div>
+    </Section>
+  )}
 </Base>

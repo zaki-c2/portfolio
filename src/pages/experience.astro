@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+import { entries, byDateDesc, byStartDesc, fmtDay, fmtRange } from '../lib/content';
+
+const experience = byStartDesc(await entries('experience'));
+const competitions = byDateDesc(await entries('competitions'));
+const community = byStartDesc(await entries('community'));
+if (!experience.length && !competitions.length && !community.length) return Astro.rewrite('/404');
+---
+<Base title="Experience">
+  <h1>Experience</h1>
+
+  {experience.length > 0 && (
+    <Section title="Experience">
+      <div class="card-grid">
+        {experience.map((x) => (
+          <Card title={x.data.title} meta={`${x.data.org} · ${fmtRange(x.data.start, x.data.end)}`}>
+            {x.data.description}
+          </Card>
+        ))}
+      </div>
+    </Section>
+  )}
+
+  {competitions.length > 0 && (
+    <Section title="CTFs & competitions">
+      <div class="card-grid">
+        {competitions.map((c) => (
+          <Card
+            title={c.data.event}
+            meta={[fmtDay(c.data.date), c.data.team].filter(Boolean).join(' · ')}
+            href={c.data.url}
+          >
+            {c.data.result && <p class="line">{c.data.result}</p>}
+            {c.data.note && <p class="line">{c.data.note}</p>}
+          </Card>
+        ))}
+      </div>
+    </Section>
+  )}
+
+  {community.length > 0 && (
+    <Section title="Volunteering & community">
+      <div class="card-grid">
+        {community.map((c) => (
+          <Card title={c.data.role} meta={`${c.data.org} · ${fmtRange(c.data.start, c.data.end)}`} href={c.data.url}>
+            {c.data.description}
+          </Card>
+        ))}
+      </div>
+    </Section>
+  )}
+</Base>
+
+<style>
+  .line {
+    margin: 0;
+  }
+
+  .line + .line {
+    margin-top: 0.25rem;
+  }
+</style>

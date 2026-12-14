@@ -1,0 +1,1 @@
+{ "name": "Example: certification name", "issuer": "Example issuer", "status": "earned", "date": "2026-11", "verifyUrl": "https://example.com/verify", "draft": true }
