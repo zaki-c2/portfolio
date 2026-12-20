@@ -62,18 +62,6 @@ const stats = defineCollection({
   }),
 });
 
-// 6. Museum items (badges and other small things). Images go in public/museum/
-const museum = defineCollection({
-  loader: json('museum'),
-  schema: z.object({
-    title: z.string(),
-    image: z.string(), // example: "/museum/linux-fundamentals.png"
-    alt: z.string().optional(),
-    date: date.optional(),
-    draft,
-  }),
-});
-
 // 7. Roadmap
 const roadmap = defineCollection({
   loader: json('roadmap'),
@@ -155,6 +143,6 @@ const experience = defineCollection({
 });
 
 export const collections = {
-  writeups, skills, certifications, stats, museum, roadmap,
+  writeups, skills, certifications, stats, roadmap,
   competitions, community, articles, education, experience,
 };

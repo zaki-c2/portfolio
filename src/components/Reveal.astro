@@ -1,0 +1,218 @@
+---
+interface Props {
+  id: string;
+  index?: string;
+  title: string;
+  highlight?: string;
+}
+const { id, index, title, highlight } = Astro.props;
+---
+<section class="reveal" id={id} data-reveal>
+  <h2 class="head">
+    <button type="button" class="trigger" id={`${id}-btn`} aria-expanded="false" aria-controls={`${id}-panel`}>
+      {index && <span class="idx" aria-hidden="true">{index}</span>}
+      <span class="title">{title}</span>
+      {highlight && <span class="highlight">{highlight}</span>}
+      <span class="icon" aria-hidden="true"></span>
+    </button>
+  </h2>
+  <div class="panel" id={`${id}-panel`} role="region" aria-labelledby={`${id}-btn`} inert>
+    <div class="clip">
+      <div class="content"><slot /></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .reveal {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    scroll-margin-top: var(--space-5);
+    transition: border-color 0.2s ease;
+  }
+
+  .reveal:hover,
+  .reveal[data-open] {
+    border-color: var(--accent-deep);
+  }
+
+  .head {
+    margin: 0;
+    font-size: inherit;
+    letter-spacing: normal;
+  }
+
+  .trigger {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    column-gap: var(--space-2);
+    row-gap: 0.25rem;
+    align-items: center;
+    width: 100%;
+    margin: 0;
+    padding: var(--space-4);
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .trigger:focus-visible {
+    outline: 2px solid var(--highlight);
+    outline-offset: -2px;
+  }
+
+  .idx {
+    grid-row: 1 / span 2;
+    align-self: start;
+    padding-top: 0.5rem;
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+
+  .title {
+    grid-column: 2;
+    font-family: var(--font-heading);
+    font-size: var(--text-h2);
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+  }
+
+  .highlight {
+    grid-column: 2;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .icon {
+    position: relative;
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .icon::before,
+  .icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 100%;
+    height: 1px;
+    background: var(--link);
+  }
+
+  .icon::after {
+    transform: rotate(90deg);
+  }
+
+  .reveal[data-open] .icon {
+    transform: rotate(135deg);
+  }
+
+  .panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.5s var(--ease-out);
+  }
+
+  .reveal[data-open] .panel {
+    grid-template-rows: 1fr;
+  }
+
+  .clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .content {
+    padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + 2.25rem + var(--space-2));
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.25s ease, transform 0.4s var(--ease-out);
+  }
+
+  .reveal[data-open] .content {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.1s;
+  }
+
+  .reveal[data-instant],
+  .reveal[data-instant] * {
+    transition: none !important;
+  }
+
+  @media (max-width: 40rem) {
+    .content {
+      padding-left: var(--space-4);
+    }
+
+    .trigger {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .idx {
+      display: none;
+    }
+
+    .title,
+    .highlight {
+      grid-column: 1;
+    }
+
+    .icon {
+      grid-column: 2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel,
+    .content,
+    .icon,
+    .reveal {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const reveals = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function setOpen(el: HTMLElement, open: boolean) {
+    const btn = el.querySelector<HTMLButtonElement>('.trigger');
+    const panel = el.querySelector<HTMLElement>('.panel');
+    if (!btn || !panel) return;
+    el.toggleAttribute('data-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    panel.inert = !open;
+  }
+
+  reveals.forEach((el) => {
+    el.querySelector('.trigger')?.addEventListener('click', () => {
+      const open = !el.hasAttribute('data-open');
+      setOpen(el, open);
+      const url = open ? `#${el.id}` : location.pathname + location.search;
+      history.replaceState(null, '', url);
+    });
+  });
+
+  function fromHash(animate: boolean) {
+    const el = reveals.find((r) => r.id === location.hash.slice(1));
+    if (!el) return;
+    if (!animate) el.setAttribute('data-instant', '');
+    setOpen(el, true);
+    if (!animate) requestAnimationFrame(() => el.removeAttribute('data-instant'));
+    else requestAnimationFrame(() => el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }));
+  }
+
+  window.addEventListener('hashchange', () => fromHash(true));
+  fromHash(false);
+</script>

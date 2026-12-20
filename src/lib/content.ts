@@ -3,6 +3,7 @@ import type { CollectionKey, CollectionEntry } from 'astro:content';
 import site from '../data/site.json';
 import menu from '../data/menu.json';
 import domains from '../data/domains.json';
+import story from '../data/story.json';
 
 /** All entries of a collection. Drafts show in dev only. */
 export async function entries<K extends CollectionKey>(name: K): Promise<CollectionEntry<K>[]> {
@@ -44,28 +45,39 @@ const statusLabels: Record<string, string> = {
 export const statusLabel = (key: string) => statusLabels[key] ?? key;
 export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/* ---------- contact links (empty ones are left out) ---------- */
-export type ContactLink = { label: string; href: string; text: string };
-const shorten = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
-export function contactLinks(): ContactLink[] {
-  const out: ContactLink[] = [];
-  if (site.email) out.push({ label: 'Email', href: `mailto:${site.email}`, text: site.email });
-  if (site.github) out.push({ label: 'GitHub', href: site.github, text: shorten(site.github) });
-  if (site.linkedin) out.push({ label: 'LinkedIn', href: site.linkedin, text: shorten(site.linkedin) });
-  for (const l of site.links as { label: string; url: string }[]) {
-    if (l.url) out.push({ label: l.label, href: l.url, text: shorten(l.url) });
+/* ---------- socials (empty ones are left out) ---------- */
+export type Social = { label: string; href: string; handle: string };
+export function socials(): Social[] {
+  const out: Social[] = [];
+  for (const s of site.socials as { label: string; handle: string; url: string }[]) {
+    if (s.url) out.push({ label: s.label, href: s.url, handle: s.handle || shorten(s.url) });
   }
+  if (site.email) out.push({ label: 'Email', href: `mailto:${site.email}`, handle: site.email });
   return out;
 }
+const shorten = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+/* ---------- story chapters (draft chapters show in dev only) ---------- */
+export type Chapter = {
+  id: string;
+  title: string;
+  highlight: string;
+  body: string[];
+  image?: string;
+  draft: boolean;
+};
+export function chapters(): Chapter[] {
+  return (story.chapters as Chapter[]).filter((c) => import.meta.env.DEV || !c.draft);
+}
+export const chapter = (id: string) => chapters().find((c) => c.id === id);
 
 /* ---------- does a section have content? ---------- */
 export async function hasContent(key: string): Promise<boolean> {
-  if (key === 'about') return (site.about as string[]).length > 0;
-  if (key === 'contact') return contactLinks().length > 0;
+  if (key.startsWith('story:')) return !!chapter(key.slice(6));
   return (await entries(key as CollectionKey)).length > 0;
 }
 
-/** Menu items whose pages have content. */
+/** Menu items whose sections have content. */
 export async function getMenu() {
   const out = [];
   for (const item of menu.items) {

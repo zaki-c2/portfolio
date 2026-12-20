@@ -1,90 +1,103 @@
 ---
 import site from '../data/site.json';
-import Portrait from './Portrait.astro';
+import DitherImage from './DitherImage.astro';
 import TagList from './TagList.astro';
-import { hasContent } from '../lib/content';
+import { chapter, hasContent } from '../lib/content';
 
-const focus = site.focus.trim();
-const tags = site.tags as string[];
+const tags = (site.tags ?? []) as string[];
+const tone = ['color', 'tint', 'bw'].includes(site.portrait.tone) ? site.portrait.tone : 'color';
+const showStory = !!chapter('do');
 const showWork = (await hasContent('writeups')) || (await hasContent('articles'));
-const showContact = await hasContent('contact');
-const portrait = site.portrait as { shape: 'tall' | 'wide' | 'square'; src: string; alt: string };
 ---
-<div class="hero">
-  <div class="portrait-slot">
-    <Portrait shape={portrait.shape} src={portrait.src} alt={portrait.alt} />
+<section class="hero" aria-label="Introduction">
+  <div class="art">
+    <DitherImage src={`/img/hero-${tone}.png`} alt={site.portrait.alt} width={336} height={448} eager />
   </div>
+
   <div class="text">
     <h1>{site.name}</h1>
-    {focus && <p class="focus">{focus}</p>}
-    <TagList items={tags} label="Capabilities" />
-    {(showWork || showContact) && (
-      <div class="actions">
-        {showWork && <a class="button primary" href="/writing">View work</a>}
-        {showContact && <a class="button" href="/contact">Contact</a>}
-      </div>
-    )}
+    {site.focus && <p class="focus">{site.focus}</p>}
+    {tags.length > 0 && <TagList items={tags} label="Focus" />}
+    <div class="actions">
+      {showStory && <a class="btn primary" href="#do">Read the story</a>}
+      {showWork && <a class="btn" href="#work">See the work</a>}
+    </div>
   </div>
-</div>
+</section>
 
 <style>
   .hero {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(9rem, 14rem) 1fr;
-    gap: var(--space-3);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: var(--space-5);
     align-items: center;
+    max-width: 60rem;
+    margin: 0 auto;
   }
 
-  .text {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2);
+  .art {
+    max-width: 21rem;
   }
 
-  .text h1 {
+  h1 {
     margin: 0;
   }
 
   .focus {
-    margin: 0;
+    margin: var(--space-2) 0 0;
     color: var(--muted);
-    font-size: 1.1rem;
+    font-size: 1.0625rem;
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1);
-    margin-top: var(--space-1);
+    margin-top: var(--space-4);
   }
 
-  .button {
-    font-size: 0.8rem;
+  .btn {
+    font-size: 0.875rem;
     color: var(--link);
-    text-decoration: none;
     border: 1px solid var(--accent-deep);
     border-radius: 4px;
-    padding: 0.45rem 1rem;
+    padding: 0.5rem 1.1rem;
+    text-decoration: none;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
   }
 
-  .button.primary {
-    border-color: var(--highlight);
-  }
-
-  .button:hover,
-  .button:focus-visible {
+  .btn:hover,
+  .btn:focus-visible {
     color: var(--highlight);
     border-color: var(--highlight);
   }
 
-  @media (max-width: 40rem) {
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn.primary {
+    background: var(--link);
+    border-color: var(--link);
+    color: var(--bg);
+  }
+
+  .btn.primary:hover,
+  .btn.primary:focus-visible {
+    background: var(--highlight);
+    border-color: var(--highlight);
+    color: var(--bg);
+  }
+
+  @media (max-width: 44rem) {
     .hero {
       grid-template-columns: 1fr;
+      gap: var(--space-4);
     }
 
-    .portrait-slot {
-      max-width: 12rem;
+    .art {
+      max-width: 15rem;
     }
   }
 </style>

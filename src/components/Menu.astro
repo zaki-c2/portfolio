@@ -2,10 +2,6 @@
 import { getMenu } from '../lib/content';
 
 const items = await getMenu();
-
-const path = Astro.url.pathname;
-const isCurrent = (href: string) =>
-  href === '/' ? path === '/' : path.startsWith(href);
 ---
 <div class="scrim" data-menu-close></div>
 
@@ -18,9 +14,7 @@ const isCurrent = (href: string) =>
     <ul>
       {items.map((item) => (
         <li>
-          <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-            {item.label}
-          </a>
+          <a href={item.href} data-menu-link>{item.label}</a>
         </li>
       ))}
     </ul>
@@ -118,9 +112,6 @@ const isCurrent = (href: string) =>
     color: var(--highlight);
   }
 
-  li a[aria-current='page'] {
-    color: var(--link);
-  }
 
   @media (prefers-reduced-motion: reduce) {
     .menu,
@@ -147,13 +138,19 @@ const isCurrent = (href: string) =>
     if (open) {
       closeButton?.focus();
     } else {
-      openButton.focus();
+      openButton.focus({ preventScroll: true });
     }
   }
 
   if (menu) menu.inert = true;
 
   openButton?.addEventListener('click', () => setOpen(true));
+  // Chapter links close the menu, then the page jumps to the chapter
+  document.querySelectorAll<HTMLAnchorElement>('[data-menu-link]').forEach((el) =>
+    el.addEventListener('click', () => {
+      if (root.hasAttribute('data-menu-open')) setOpen(false);
+    }),
+  );
   closers.forEach((el) => el.addEventListener('click', () => setOpen(false)));
 
   document.addEventListener('keydown', (event) => {

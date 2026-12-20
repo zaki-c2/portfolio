@@ -1,60 +1,334 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import WaveGrid from '../components/WaveGrid.astro';
 import Highlights from '../components/Highlights.astro';
-import Section from '../components/Section.astro';
+import Reveal from '../components/Reveal.astro';
 import Card from '../components/Card.astro';
-import { entries, byDateDesc, byDateAsc, domainLabel, fmtDay, fmtMonth, statusLabel } from '../lib/content';
+import TagList from '../components/TagList.astro';
+import DitherImage from '../components/DitherImage.astro';
+import site from '../data/site.json';
+import {
+  chapter, entries, byDateDesc, byDateAsc, byStartDesc,
+  domainLabel, fmtDay, fmtMonth, fmtRange, statusLabel,
+} from '../lib/content';
 
-const featured = byDateDesc(await entries('writeups'))
-  .filter((w) => w.data.featured)
-  .slice(0, 3);
-const certs = byDateDesc(await entries('certifications'))
-  .filter((c) => c.data.status === 'earned')
-  .slice(0, 3);
-const now = byDateAsc(await entries('roadmap'))
-  .filter((r) => r.data.status === 'in-progress')
-  .slice(0, 3);
+const doCh = chapter('do');
+const inspired = chapter('inspired');
+const goal = chapter('goal');
+
+const writeups = byDateDesc(await entries('writeups'));
+const articles = byDateDesc(await entries('articles'));
+const roadmap = byDateAsc(await entries('roadmap'));
+const certs = byDateDesc(await entries('certifications')).sort(
+  (a, b) => Number(b.data.status === 'earned') - Number(a.data.status === 'earned'),
+);
+const skills = (await entries('skills')).sort((a, b) => a.data.order - b.data.order);
+const education = byStartDesc(await entries('education'));
+const experience = byStartDesc(await entries('experience'));
+const competitions = byDateDesc(await entries('competitions'));
+const community = byStartDesc(await entries('community'));
+const stats = await entries('stats');
+
+const hasGoal = !!goal || roadmap.length > 0;
+const hasWork = writeups.length > 0 || articles.length > 0;
+const hasProof = [certs, skills, education, experience, competitions, community, stats].some((l) => l.length > 0);
+
+const earned = certs.filter((c) => c.data.status === 'earned').length;
+const proofBits = [
+  certs.length && `${certs.length} ${certs.length === 1 ? 'certification' : 'certifications'}`,
+  experience.length && `${experience.length} experience`,
+  competitions.length && `${competitions.length} ${competitions.length === 1 ? 'competition' : 'competitions'}`,
+  community.length && 'community',
+  skills.length && 'skills',
+  education.length && 'education',
+].filter(Boolean) as string[];
+
+const tone = ['color', 'tint', 'bw'].includes(site.storyImage.tone) ? site.storyImage.tone : 'color';
+let n = 0;
+const num = () => String(++n).padStart(2, '0');
 ---
-<Base>
-  <Hero />
+<Base wide intro>
+  <div class="hero-wrap">
+    <WaveGrid />
+    <Hero />
+  </div>
+
   <Highlights />
 
-  {featured.length > 0 && (
-    <Section title="Featured writing" href="/writing">
-      <div class="card-grid">
-        {featured.map((w) => (
-          <Card
-            title={w.data.title}
-            meta={`${fmtDay(w.data.date)} · ${domainLabel(w.data.domain)}`}
-            href={`/writing/${w.id}`}
-          >
-            {w.data.summary}
-          </Card>
-        ))}
-      </div>
-    </Section>
-  )}
+  <div class="chapters">
+    {doCh && (
+      <Reveal id="do" index={num()} title={doCh.title} highlight={doCh.highlight}>
+        {doCh.body.map((p) => <p>{p}</p>)}
+      </Reveal>
+    )}
 
-  {certs.length > 0 && (
-    <Section title="Certifications" href="/credentials">
-      <div class="card-grid">
-        {certs.map((c) => (
-          <Card title={c.data.name} meta={[c.data.issuer, fmtMonth(c.data.date)].filter(Boolean).join(' · ')} />
-        ))}
-      </div>
-    </Section>
-  )}
+    {inspired && (
+      <Reveal id="inspired" index={num()} title={inspired.title} highlight={inspired.highlight}>
+        {inspired.body.map((p) => <p>{p}</p>)}
+        {inspired.image === 'story' && (
+          <div class="story-image">
+            <DitherImage src={`/img/mountain-${tone}.png`} alt={site.storyImage.alt} width={352} height={264} />
+          </div>
+        )}
+      </Reveal>
+    )}
 
-  {now.length > 0 && (
-    <Section title="Roadmap" href="/about">
-      <div class="card-grid">
-        {now.map((r) => (
-          <Card title={r.data.title} meta={`${statusLabel(r.data.status)} · ${fmtMonth(r.data.date)}`}>
-            {r.data.note}
-          </Card>
-        ))}
-      </div>
-    </Section>
-  )}
+    {hasGoal && (
+      <Reveal id="goal" index={num()} title={goal?.title ?? "Where I'm headed"} highlight={goal?.highlight}>
+        {goal?.body.map((p) => <p>{p}</p>)}
+        {roadmap.length > 0 && (
+          <ol class="card-list">
+            {roadmap.map((r) => (
+              <li>
+                <Card title={r.data.title} meta={fmtMonth(r.data.date)}>
+                  <span class="status">{statusLabel(r.data.status)}</span>
+                  {r.data.note && <p class="note">{r.data.note}</p>}
+                </Card>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Reveal>
+    )}
+
+    {hasWork && (
+      <Reveal
+        id="work"
+        index={num()}
+        title="The work"
+        highlight={`${writeups.length + articles.length} ${writeups.length + articles.length === 1 ? 'piece' : 'pieces'}, from case files to research.`}
+      >
+        {writeups.length > 0 && (
+          <ul class="work-list">
+            {writeups.map((w) => (
+              <li>
+                <a class="work-item" href={`/writing/${w.id}`} aria-label={w.data.title}>
+                  <span class="work-title" data-scramble aria-hidden="true">{w.data.title}</span>
+                  <span class="work-meta">{fmtDay(w.data.date)} · {domainLabel(w.data.domain)} · {w.data.platform}</span>
+                  <span class="work-summary">{w.data.summary}</span>
+                  <span class="work-more">Read the full case file →</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        {articles.length > 0 && (
+          <ul class="work-list">
+            {articles.map((a) => (
+              <li>
+                <a class="work-item" href={a.data.url} aria-label={a.data.title}>
+                  <span class="work-title" data-scramble aria-hidden="true">{a.data.title}</span>
+                  <span class="work-meta">{[fmtDay(a.data.date), a.data.venue].filter(Boolean).join(' · ')}</span>
+                  <span class="work-summary">{a.data.summary}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        {writeups.length > 0 && <p class="all"><a href="/writing">All writing →</a></p>}
+      </Reveal>
+    )}
+
+    {hasProof && (
+      <Reveal id="proof" index={num()} title="The proof" highlight={proofBits.join(' · ') || 'Credentials and experience.'}>
+        {certs.length > 0 && (
+          <section class="group">
+            <h3>Certifications</h3>
+            <div class="card-grid">
+              {certs.map((c) => (
+                <Card title={c.data.name} meta={[c.data.issuer, fmtMonth(c.data.date)].filter(Boolean).join(' · ')}>
+                  <span class="status">{statusLabel(c.data.status)}</span>
+                  {c.data.verifyUrl && <p class="note"><a href={c.data.verifyUrl} rel="noopener">Verify</a></p>}
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
+        {experience.length > 0 && (
+          <section class="group">
+            <h3>Experience</h3>
+            <div class="card-grid">
+              {experience.map((x) => (
+                <Card title={x.data.title} meta={`${x.data.org} · ${fmtRange(x.data.start, x.data.end)}`}>
+                  {x.data.description}
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
+        {competitions.length > 0 && (
+          <section class="group">
+            <h3>CTFs and competitions</h3>
+            <div class="card-grid">
+              {competitions.map((c) => (
+                <Card title={c.data.event} meta={[fmtDay(c.data.date), c.data.team].filter(Boolean).join(' · ')} href={c.data.url}>
+                  {c.data.result && <p class="line">{c.data.result}</p>}
+                  {c.data.note && <p class="line">{c.data.note}</p>}
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
+        {community.length > 0 && (
+          <section class="group">
+            <h3>Volunteering and community</h3>
+            <div class="card-grid">
+              {community.map((c) => (
+                <Card title={c.data.role} meta={`${c.data.org} · ${fmtRange(c.data.start, c.data.end)}`} href={c.data.url}>
+                  {c.data.description}
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
+        {skills.length > 0 && (
+          <section class="group">
+            <h3>Skills</h3>
+            <div class="card-grid">
+              {skills.map((s) => (
+                <Card title={s.data.group}>
+                  <TagList items={s.data.items} label={s.data.group} />
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
+        {education.length > 0 && (
+          <section class="group">
+            <h3>Education</h3>
+            <div class="card-grid">
+              {education.map((e) => (
+                <Card title={e.data.degree} meta={`${e.data.school} · ${fmtRange(e.data.start, e.data.end, 'year')}`}>
+                  {e.data.note}
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
+      </Reveal>
+    )}
+  </div>
 </Base>
+
+<style>
+  .hero-wrap {
+    position: relative;
+    padding: var(--space-4) 0 var(--space-5);
+  }
+
+  .chapters {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 60rem;
+    margin: var(--space-6) auto 0;
+  }
+
+  .chapters :global(p) {
+    max-width: 40rem;
+    margin: 0 0 var(--space-3);
+  }
+
+  .story-image {
+    max-width: 44rem;
+    margin-top: var(--space-3);
+  }
+
+  .group + .group {
+    margin-top: var(--space-4);
+  }
+
+  .group h3 {
+    margin: 0 0 var(--space-3);
+    font-size: 1rem;
+    color: var(--muted);
+  }
+
+  .note,
+  .line {
+    margin: 0.25rem 0 0 !important;
+    font-size: 0.875rem;
+  }
+
+  .work-list {
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .work-item {
+    display: grid;
+    gap: 0.25rem;
+    padding: var(--space-3);
+    color: var(--text);
+    text-decoration: none;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .work-item:hover,
+  .work-item:focus-visible {
+    border-color: var(--accent-deep);
+    background: var(--bg);
+  }
+
+  .work-title {
+    font-family: var(--font-heading);
+    font-size: var(--text-h3);
+    letter-spacing: 0.03em;
+  }
+
+  .work-meta {
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+
+  .work-summary {
+    max-width: 40rem;
+  }
+
+  .work-more {
+    color: var(--link);
+    font-size: 0.875rem;
+  }
+
+  .all {
+    margin: 0;
+  }
+</style>
+
+<script>
+  // Hover scramble on work titles: a short ripple of glyphs that settles into the title.
+  const finePointer = matchMedia('(hover: hover)').matches;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const glyphs = '░▒▓#%&*+=/<>';
+
+  if (finePointer && !reduce) {
+    document.querySelectorAll<HTMLElement>('[data-scramble]').forEach((el) => {
+      const original = el.textContent ?? '';
+      let timer = 0;
+      const link = el.closest('a');
+      link?.addEventListener('pointerenter', () => {
+        cancelAnimationFrame(timer);
+        const t0 = performance.now();
+        const total = 520;
+        const tick = (now: number) => {
+          const p = Math.min(1, (now - t0) / total);
+          let out = '';
+          for (let i = 0; i < original.length; i++) {
+            const ch = original[i];
+            const settled = i / original.length < p;
+            out += ch === ' ' || settled ? ch : glyphs[Math.floor(Math.random() * glyphs.length)];
+          }
+          el.textContent = out;
+          if (p < 1) timer = requestAnimationFrame(tick);
+          else el.textContent = original;
+        };
+        timer = requestAnimationFrame(tick);
+      });
+    });
+  }
+</script>

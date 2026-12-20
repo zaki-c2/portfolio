@@ -1,0 +1,33 @@
+{
+  "chapters": [
+    {
+      "id": "do",
+      "title": "What I do",
+      "highlight": "Cloud security and digital forensics, learned by building and writing it up.",
+      "body": [
+        "I'm Syed Zaki, a BCA student focused on cloud security and DFIR (digital forensics and incident response), with a growing interest in how AI fits into both.",
+        "This site is a running record of that work: case files, labs, and what I'm learning along the way."
+      ],
+      "draft": false
+    },
+    {
+      "id": "inspired",
+      "title": "What pulls me in",
+      "highlight": "Add one line here. It shows on the closed card.",
+      "body": [
+        "Example text, shown in dev only. Write what first pulled you toward security and what inspires you. This chapter stays hidden on the live site until you set draft to false in story.json."
+      ],
+      "image": "story",
+      "draft": true
+    },
+    {
+      "id": "goal",
+      "title": "Where I'm headed",
+      "highlight": "Add your goal in one sentence.",
+      "body": [
+        "Example text, shown in dev only. Write your goal here. Your roadmap entries appear below it automatically."
+      ],
+      "draft": true
+    }
+  ]
+}

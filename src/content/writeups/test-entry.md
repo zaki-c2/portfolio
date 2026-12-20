@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Test entry
 date: 2026-12-07
 type: writeup
@@ -11,7 +12,7 @@ featured: true
 
 ## Context
 
-Placeholder text with a [link](/about) and `inline code`.
+Placeholder text with a [link](/) and `inline code`.
 
 ## Method
 

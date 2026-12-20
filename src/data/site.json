@@ -3,12 +3,20 @@
   "shortName": "Zaki",
   "focus": "Cloud Security & DFIR",
   "tags": [],
-  "about": [],
-  "portrait": { "shape": "tall", "src": "", "alt": "" },
-  "museum": { "label": "Museum" },
+  "portrait": {
+    "tone": "color",
+    "alt": "Syed Zaki looking up and away against a clear blue sky, in a purple blazer."
+  },
+  "storyImage": {
+    "tone": "color",
+    "alt": "Syed Zaki looking out over a rocky green valley with a mountain behind."
+  },
   "highlightsMinCount": 3,
   "email": "",
-  "github": "https://github.com/zaki-c2",
-  "linkedin": "",
-  "links": []
+  "socials": [
+    { "label": "GitHub", "handle": "zaki-c2", "url": "https://github.com/zaki-c2" },
+    { "label": "LinkedIn", "handle": "", "url": "" },
+    { "label": "Instagram", "handle": "", "url": "" },
+    { "label": "TryHackMe", "handle": "", "url": "" }
+  ]
 }

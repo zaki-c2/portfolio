@@ -1,44 +1,28 @@
 ---
 import site from '../data/site.json';
-import { hasContent } from '../lib/content';
+import Socials from './Socials.astro';
 const year = new Date().getFullYear();
-const showMuseum = (await hasContent('museum')) || (await hasContent('stats'));
-const showContact = await hasContent('contact');
 ---
 <footer class="site-footer">
-  <small>© {year} {site.name}</small>
-  <nav class="links" aria-label="Footer">
-    {showMuseum && <a href="/museum">Visit {site.museum.label.toLowerCase()}</a>}
-    {showContact && <a href="/contact">Contact</a>}
-  </nav>
+  <div class="inner">
+    <Socials />
+    <small>© {year} {site.name}</small>
+  </div>
 </footer>
 
 <style>
   .site-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-3);
-    padding: var(--space-3);
     border-top: 1px solid var(--line);
     color: var(--muted);
-    font-size: 0.8rem;
+    font-size: var(--text-sm);
   }
 
-  .links {
+  .inner {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-3);
-  }
-
-  .site-footer a {
-    color: var(--muted);
-    text-decoration: none;
-  }
-
-  .site-footer a:hover,
-  .site-footer a:focus-visible {
-    color: var(--highlight);
+    flex-direction: column;
+    gap: var(--space-3);
+    max-width: var(--content-wide);
+    margin: 0 auto;
+    padding: var(--space-4);
   }
 </style>

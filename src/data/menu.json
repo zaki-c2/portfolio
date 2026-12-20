@@ -1,10 +1,9 @@
 {
   "items": [
-    { "label": "Home", "href": "/" },
-    { "label": "Writing", "href": "/writing", "requires": ["writeups", "articles"] },
-    { "label": "Credentials", "href": "/credentials", "requires": ["certifications", "skills", "education"] },
-    { "label": "Experience", "href": "/experience", "requires": ["experience", "competitions", "community"] },
-    { "label": "About", "href": "/about", "requires": ["about", "roadmap"] },
-    { "label": "Contact", "href": "/contact", "requires": ["contact"] }
+    { "label": "What I do", "href": "/#do", "requires": ["story:do"] },
+    { "label": "What pulls me in", "href": "/#inspired", "requires": ["story:inspired"] },
+    { "label": "Where I'm headed", "href": "/#goal", "requires": ["story:goal", "roadmap"] },
+    { "label": "The work", "href": "/#work", "requires": ["writeups", "articles"] },
+    { "label": "The proof", "href": "/#proof", "requires": ["certifications", "skills", "education", "experience", "competitions", "community", "stats"] }
   ]
 }

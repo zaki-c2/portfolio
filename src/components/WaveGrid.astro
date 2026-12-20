@@ -1,0 +1,114 @@
+<canvas class="wave-grid" aria-hidden="true"></canvas>
+
+<style>
+  .wave-grid {
+    position: absolute;
+    inset: -2rem -3rem;
+    width: calc(100% + 6rem);
+    height: calc(100% + 4rem);
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(ellipse 75% 85% at 62% 45%, #000 15%, transparent 100%);
+    mask-image: radial-gradient(ellipse 75% 85% at 62% 45%, #000 15%, transparent 100%);
+  }
+</style>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('canvas.wave-grid');
+  if (canvas) init(canvas);
+
+  function init(canvas: HTMLCanvasElement) {
+    const host = canvas.parentElement as HTMLElement;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const CELL = 26;
+    let cols = 0;
+    let rows = 0;
+    let W = 0;
+    let H = 0;
+    let cur = new Float32Array(0);
+    let prev = new Float32Array(0);
+    let next = new Float32Array(0);
+    let running = false;
+    let lastCell = -1;
+
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = r.width;
+      H = r.height;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(W / CELL) + 1;
+      rows = Math.ceil(H / CELL) + 1;
+      cur = new Float32Array(cols * rows);
+      prev = new Float32Array(cols * rows);
+      next = new Float32Array(cols * rows);
+      draw();
+    }
+
+    function step() {
+      let peak = 0;
+      for (let y = 1; y < rows - 1; y++) {
+        for (let x = 1; x < cols - 1; x++) {
+          const i = y * cols + x;
+          const v = ((cur[i - 1] + cur[i + 1] + cur[i - cols] + cur[i + cols]) / 2 - prev[i]) * 0.955;
+          next[i] = v;
+          const a = Math.abs(v);
+          if (a > peak) peak = a;
+        }
+      }
+      [prev, cur, next] = [cur, next, prev];
+      return peak;
+    }
+
+    function draw() {
+      ctx!.clearRect(0, 0, W, H);
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const m = Math.min(1, Math.abs(cur[y * cols + x]));
+          const r = 1.1 + m * 4.4;
+          ctx!.fillStyle = m > 0.05 ? `rgba(88,176,224,${0.25 + m * 0.75})` : 'rgba(143,180,232,0.2)';
+          ctx!.beginPath();
+          ctx!.arc(x * CELL + CELL / 2, y * CELL + CELL / 2, r, 0, 6.2832);
+          ctx!.fill();
+        }
+      }
+    }
+
+    function loop() {
+      const peak = step();
+      draw();
+      if (peak > 0.012) requestAnimationFrame(loop);
+      else running = false;
+    }
+
+    function poke(clientX: number, clientY: number) {
+      const r = canvas.getBoundingClientRect();
+      const x = Math.floor((clientX - r.left) / CELL);
+      const y = Math.floor((clientY - r.top) / CELL);
+      if (x < 1 || y < 1 || x >= cols - 1 || y >= rows - 1) return;
+      const i = y * cols + x;
+      if (i === lastCell) return;
+      lastCell = i;
+      cur[i] = Math.min(1.4, cur[i] + 1);
+      cur[i - 1] += 0.4;
+      cur[i + 1] += 0.4;
+      cur[i - cols] += 0.4;
+      cur[i + cols] += 0.4;
+      if (!running) {
+        running = true;
+        requestAnimationFrame(loop);
+      }
+    }
+
+    new ResizeObserver(resize).observe(host);
+    resize();
+
+    if (!reduce) {
+      host.addEventListener('pointermove', (e) => poke(e.clientX, e.clientY), { passive: true });
+    }
+  }
+</script>
