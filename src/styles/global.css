@@ -2,19 +2,20 @@
   color-scheme: dark;
 
   /* Colour: about 62% ground, 24% surfaces and text, 14% accent and texture */
-  --bg: #04070d;
-  --surface: #0a1018;
-  --text: #dfe7f1;
-  --muted: #8794a8;
-  --line: #141c28;
-  --link: #8fb4e8;
-  --highlight: #58b0e0;
-  --accent-deep: #5b7fe8;
+  --bg: #101516;
+  --surface: #1a2223;
+  --text: #e3eaea;
+  --muted: #9aa8a7;
+  --line: rgb(227 234 234 / 0.14);
+  --link: #a7cbcc;
+  --highlight: #e3eaea;
+  --accent-deep: #5f7a7c;
   --logo: #eef0ee;
 
   /* Fonts */
-  --font-body: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  --font-heading: 'Michroma', 'IBM Plex Mono', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  --font-body: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-heading: var(--font-body);
 
   /* Spacing: Fibonacci (8, 13, 21, 34, 55, 89) rounded to a 4px grid */
   --space-1: 0.5rem;   /* 8 */
@@ -69,9 +70,9 @@ main.wide {
 
 h1, h2, h3 {
   font-family: var(--font-heading);
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: 0.04em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
 h1 { font-size: var(--text-h1); }
@@ -244,3 +245,6 @@ main:focus {
   font-size: 0.75rem;
   color: var(--link);
 }
+
+.page { isolation: isolate; position: relative; }
+code, pre, time, .meta, .work-meta, .status { font-family: var(--font-mono); }

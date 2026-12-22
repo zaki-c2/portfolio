@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import mountain from '../assets/mountain.jpg'; // swap this file to change the photo
+const { full = false } = Astro.props;
+---
+<div class:list={['backdrop', { full }]} aria-hidden="true">
+  <Image src={mountain} alt="" widths={[960, 1600, 2560]} sizes="100vw" loading="eager" />
+  <i class="scrim"></i><i class="mist"></i><i class="mist two"></i>
+</div>
+<style>
+  .backdrop { --focus: 68% 30%; position: absolute; inset: 0 0 auto; height: 70vh; z-index: -1; overflow: hidden; pointer-events: none; }
+  .full { position: fixed; height: 100lvh; }
+  img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus); filter: saturate(0.35) brightness(0.55); }
+  i { position: absolute; inset: 0; }
+  /* 75% or more behind text keeps grey text readable over any photo */
+  .scrim { background:
+    linear-gradient(to bottom, transparent 35%, rgb(16 21 22 / 0.8) 68%, var(--bg)),
+    linear-gradient(to right, rgb(16 21 22 / 0.78) 35%, rgb(16 21 22 / 0.2) 70%),
+    linear-gradient(115deg, transparent 55%, rgb(227 234 234 / 0.05) 62%, transparent 70%); }
+  .mist { inset: 45% -25% 0; background: radial-gradient(40% 35% at 35% 55%, rgb(154 168 167 / 0.14), transparent), radial-gradient(35% 30% at 75% 70%, rgb(154 168 167 / 0.12), transparent); animation: drift 110s ease-in-out infinite alternate; }
+  .two { animation-duration: 150s; animation-direction: alternate-reverse; }
+  @keyframes drift { from { transform: translateX(-8%); } to { transform: translateX(8%); } }
+  @media (max-width: 44rem) { .scrim { background: linear-gradient(to bottom, rgb(16 21 22 / 0.35), rgb(16 21 22 / 0.8) 45%, var(--bg)); } }
+  @media (prefers-reduced-motion: reduce) { .mist { animation: none; } }
+</style>

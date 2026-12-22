@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import WaveGrid from '../components/WaveGrid.astro';
 import Highlights from '../components/Highlights.astro';
 import Reveal from '../components/Reveal.astro';
 import Card from '../components/Card.astro';
@@ -45,12 +44,9 @@ const proofBits = [
 ].filter(Boolean) as string[];
 
 const tone = ['color', 'tint', 'bw'].includes(site.storyImage.tone) ? site.storyImage.tone : 'color';
-let n = 0;
-const num = () => String(++n).padStart(2, '0');
 ---
 <Base wide intro>
   <div class="hero-wrap">
-    <WaveGrid />
     <Hero />
   </div>
 
@@ -58,13 +54,14 @@ const num = () => String(++n).padStart(2, '0');
 
   <div class="chapters">
     {doCh && (
-      <Reveal id="do" index={num()} title={doCh.title} highlight={doCh.highlight}>
+      <Reveal id="do" title={doCh.title} highlight={doCh.highlight}>
         {doCh.body.map((p) => <p>{p}</p>)}
+        <DitherImage src={`/img/hero-${site.portrait.tone}.png`} alt={site.portrait.alt} width={336} height={448} />
       </Reveal>
     )}
 
     {inspired && (
-      <Reveal id="inspired" index={num()} title={inspired.title} highlight={inspired.highlight}>
+      <Reveal id="inspired" title={inspired.title} highlight={inspired.highlight}>
         {inspired.body.map((p) => <p>{p}</p>)}
         {inspired.image === 'story' && (
           <div class="story-image">
@@ -75,7 +72,7 @@ const num = () => String(++n).padStart(2, '0');
     )}
 
     {hasGoal && (
-      <Reveal id="goal" index={num()} title={goal?.title ?? "Where I'm headed"} highlight={goal?.highlight}>
+      <Reveal id="goal" title={goal?.title ?? "Where I'm headed"} highlight={goal?.highlight}>
         {goal?.body.map((p) => <p>{p}</p>)}
         {roadmap.length > 0 && (
           <ol class="card-list">
@@ -95,7 +92,7 @@ const num = () => String(++n).padStart(2, '0');
     {hasWork && (
       <Reveal
         id="work"
-        index={num()}
+       
         title="The work"
         highlight={`${writeups.length + articles.length} ${writeups.length + articles.length === 1 ? 'piece' : 'pieces'}, from case files to research.`}
       >
@@ -131,7 +128,7 @@ const num = () => String(++n).padStart(2, '0');
     )}
 
     {hasProof && (
-      <Reveal id="proof" index={num()} title="The proof" highlight={proofBits.join(' · ') || 'Credentials and experience.'}>
+      <Reveal id="proof" title="The proof" highlight={proofBits.join(' · ') || 'Credentials and experience.'}>
         {certs.length > 0 && (
           <section class="group">
             <h3>Certifications</h3>
@@ -213,8 +210,7 @@ const num = () => String(++n).padStart(2, '0');
 
 <style>
   .hero-wrap {
-    position: relative;
-    padding: var(--space-4) 0 var(--space-5);
+    padding-bottom: var(--space-3);
   }
 
   .chapters {
