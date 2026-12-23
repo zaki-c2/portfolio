@@ -55,7 +55,7 @@ const fullTitle = title ? `${title} · ${site.name}` : site.name;
       <main id="main" tabindex="-1" class={wide ? 'wide' : undefined}>
         <slot />
       </main>
-      {!intro && <Footer />}
+      <Footer mini={intro} />
     </div>
     
     {intro && <Intro />}

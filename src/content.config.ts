@@ -46,6 +46,7 @@ const certifications = defineCollection({
     status: z.enum(['earned', 'in-progress']),
     date: date.optional(),
     verifyUrl: z.string().url().optional(),
+    description: z.string().optional(),
     draft,
   }),
 });

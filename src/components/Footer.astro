@@ -1,11 +1,12 @@
 ---
 import site from '../data/site.json';
 import Socials from './Socials.astro';
+const { mini = false } = Astro.props;
 const year = new Date().getFullYear();
 ---
-<footer class="site-footer">
+<footer class:list={['site-footer', { mini }]}>
   <div class="inner">
-    <Socials />
+    {!mini && <Socials />}
     <small>© {year} {site.name}</small>
     <small>Photo by <a href="https://unsplash.com/@podders?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Andrews Art</a> on <a href="https://unsplash.com/photos/snow-covered-mountain-during-daytime-uwQbhlg68qA?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></small>
   </div>
@@ -26,4 +27,7 @@ const year = new Date().getFullYear();
     margin: 0 auto;
     padding: var(--space-4);
   }
+  .mini { border: 0; font-size: 0.7rem; }
+  .mini .inner { flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1); padding: 0.4rem 4vw; }
+  .mini small { font-size: inherit; }
 </style>

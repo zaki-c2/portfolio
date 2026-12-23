@@ -179,6 +179,15 @@ const letter = (label: string, i: number) => (items.length === 6 ? 'SOCIAL'[i] :
     .flip { width: 2.5rem; height: 2.5rem; }
   }
 
+  /* Phones: plain icon buttons, no flip */
+  @media (max-width: 44rem) {
+    .socials { border: 0; padding: 0; }
+    .socials::before, .socials::after, .tip { display: none; }
+    li .card { transform: none !important; transition: none; }
+    .front { display: none; }
+    .back { transform: none; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .card, .tip { transition: none; }
     .socials::before, .socials::after { display: none; }
