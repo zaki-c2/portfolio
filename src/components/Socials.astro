@@ -1,37 +1,127 @@
 ---
 import { socials } from '../lib/content';
-const items = socials();
+import site from '../data/site.json';
+import github from '@tabler/icons/outline/brand-github.svg?raw';
+import linkedin from '@tabler/icons/outline/brand-linkedin.svg?raw';
+import instagram from '@tabler/icons/outline/brand-instagram.svg?raw';
+import discord from '@tabler/icons/outline/brand-discord.svg?raw';
+import mail from '@tabler/icons/outline/mail.svg?raw';
+import tryhackme from 'simple-icons/icons/tryhackme.svg?raw';
+
+const icons: Record<string, string> = {
+  GitHub: github, LinkedIn: linkedin, Instagram: instagram,
+  TryHackMe: tryhackme, Discord: discord, Email: mail,
+};
+const discordName: string = site.discord ?? '';
+const items: { label: string; href?: string }[] = [
+  ...socials(),
+  ...(discordName ? [{ label: 'Discord' }] : []),
+];
+// "SOCIAL" only when there are six links. If not, use the first letter of each name.
+const letter = (label: string, i: number) => (items.length === 6 ? 'SOCIAL'[i] : label[0]);
 ---
 {items.length > 0 && (
   <ul class="socials" aria-label="Find me elsewhere">
-    {items.map((s) => (
-      <li>
-        <a class="flip" href={s.href} target={s.href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer">
-          <span class="face front">{s.label}</span>
-          <span class="face back">{s.handle} <span aria-hidden="true">↗</span></span>
-        </a>
-      </li>
-    ))}
+    {items.map((s, i) => {
+      const Tag = s.href ? 'a' : 'button';
+      const external = s.href && !s.href.startsWith('mailto:');
+      return (
+        <li>
+          <Tag
+            class="flip"
+            href={s.href}
+            type={s.href ? undefined : 'button'}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener noreferrer' : undefined}
+            data-copy={s.href ? undefined : discordName}
+            aria-label={s.href ? s.label : 'Copy Discord name'}
+          >
+            <span class="tip" aria-hidden="true">{s.label}</span>
+            <span class="card" aria-hidden="true">
+              <span class="face front">{letter(s.label, i)}</span>
+              <span class="face back" set:html={icons[s.label]} />
+            </span>
+          </Tag>
+        </li>
+      );
+    })}
   </ul>
 )}
+<span class="sr-only" id="copy-status" aria-live="polite"></span>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('button[data-copy]').forEach((button) => {
+    const tip = button.querySelector('.tip')!;
+    const status = document.getElementById('copy-status')!;
+    button.addEventListener('click', async () => {
+      const name = button.dataset.copy!;
+      try {
+        await navigator.clipboard.writeText(name);
+        tip.textContent = 'Copied';
+      } catch {
+        tip.textContent = name;
+      }
+      status.textContent = tip.textContent;
+      button.classList.add('done');
+      setTimeout(() => {
+        button.classList.remove('done');
+        tip.textContent = 'Discord';
+        status.textContent = '';
+      }, 2000);
+    });
+  });
+</script>
 
 <style>
   .socials {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: var(--space-1);
+    width: fit-content;
     margin: 0;
-    padding: 0;
+    padding: var(--space-2);
     list-style: none;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+
+  /* The two light lines that move along the border */
+  .socials::before,
+  .socials::after {
+    content: '';
+    position: absolute;
+    left: 16px;
+    width: 30%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--text), transparent);
+    animation: slide 2.5s ease-in-out infinite alternate;
+  }
+  .socials::before { top: -1px; }
+  .socials::after { bottom: -1px; animation-direction: alternate-reverse; }
+  @keyframes slide {
+    from { left: 16px; }
+    to { left: calc(70% - 16px); }
   }
 
   .flip {
     position: relative;
     display: block;
-    width: 11rem;
+    width: 2.75rem;
     height: 2.75rem;
-    perspective: 700px;
-    text-decoration: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    perspective: 1000px;
+  }
+
+  .card {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.45s var(--ease-out);
   }
 
   .face {
@@ -39,76 +129,58 @@ const items = socials();
     inset: 0;
     display: grid;
     place-items: center;
-    padding: 0 var(--space-2);
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    font-size: var(--text-sm);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--surface);
+    border-radius: 8px;
     backface-visibility: hidden;
-    transition: transform 0.55s var(--ease-out), border-color 0.2s ease;
+    -webkit-backface-visibility: hidden;
+  }
+  .front { background: var(--surface); color: var(--text); font-size: 1.125rem; font-weight: 600; }
+  .back { background: var(--text); color: var(--bg); transform: rotateY(180deg); }
+  .back :global(svg) { width: 1.25rem; height: 1.25rem; }
+  .back :global(svg:not([stroke])) { fill: currentColor; }
+
+  .tip {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    padding: 0.25rem 0.75rem;
+    border-radius: 8px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 0.5rem);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 1;
   }
 
-  .front {
-    color: var(--text);
-    transform: rotateX(0deg);
+  .flip:hover .tip,
+  .flip:focus-visible .tip,
+  .flip.done .tip { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (hover: hover) {
+    /* The neighbours turn a little */
+    li:has(+ li:hover) .card { transform: rotateY(65deg); }
+    li:hover + li .card { transform: rotateY(-65deg); }
+    li .flip:hover .card,
+    li .flip:focus-visible .card { transform: rotateY(180deg); }
   }
 
-  .back {
-    color: var(--highlight);
-    border-color: var(--accent-deep);
-    transform: rotateX(180deg);
-  }
-
-  .flip:hover .front,
-  .flip:focus-visible .front {
-    transform: rotateX(-180deg);
-  }
-
-  .flip:hover .back,
-  .flip:focus-visible .back {
-    transform: rotateX(0deg);
-  }
-
-  .flip:focus-visible .face {
-    outline: 2px solid var(--highlight);
-    outline-offset: 2px;
-  }
-
-  /* Touch screens have no hover, so show both lines at once */
+  /* Touch screens have no hover, so show the icons at once */
   @media (hover: none) {
-    .flip {
-      height: auto;
-      width: 100%;
-      max-width: 15rem;
-      perspective: none;
-    }
+    .card { transform: rotateY(180deg); }
+  }
 
-    .face {
-      position: static;
-      display: block;
-      transform: none !important;
-      backface-visibility: visible;
-      border: 0;
-      background: none;
-      padding: 0;
-      text-align: left;
-    }
-
-    .front {
-      font-size: 0.9rem;
-    }
-
-    .back {
-      color: var(--muted);
-    }
+  /* Keep six buttons on one line on small phones */
+  @media (max-width: 420px) {
+    .socials { gap: 0.375rem; padding: var(--space-1); }
+    .flip { width: 2.5rem; height: 2.5rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .face {
-      transition: none;
-    }
+    .card, .tip { transition: none; }
+    .socials::before, .socials::after { display: none; }
   }
 </style>

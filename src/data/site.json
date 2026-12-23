@@ -13,10 +13,11 @@
   },
   "highlightsMinCount": 3,
   "email": "",
+  "discord": "",
   "socials": [
     { "label": "GitHub", "handle": "zaki-c2", "url": "https://github.com/zaki-c2" },
-    { "label": "LinkedIn", "handle": "", "url": "" },
-    { "label": "Instagram", "handle": "", "url": "" },
-    { "label": "TryHackMe", "handle": "", "url": "" }
+    { "label": "LinkedIn", "handle": "zaki-syed", "url": "https://www.linkedin.com/in/zaki-syed-315468399" },
+    { "label": "Instagram", "handle": "zaki.c2", "url": "https://www.instagram.com/zaki.c2/" },
+    { "label": "TryHackMe", "handle": "zaki.", "url": "https://tryhackme.com/p/zaki." }
   ]
 }
