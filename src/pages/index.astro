@@ -1,330 +1,153 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
-import Highlights from '../components/Highlights.astro';
-import Reveal from '../components/Reveal.astro';
-import Card from '../components/Card.astro';
-import TagList from '../components/TagList.astro';
-import DitherImage from '../components/DitherImage.astro';
+import Socials from '../components/Socials.astro';
 import site from '../data/site.json';
-import {
-  chapter, entries, byDateDesc, byDateAsc, byStartDesc,
-  domainLabel, fmtDay, fmtMonth, fmtRange, statusLabel,
-} from '../lib/content';
+import mountain from '../assets/mountain.jpg';
+import { chapter, entries, byDateDesc, fmtDay } from '../lib/content';
 
-const doCh = chapter('do');
-const inspired = chapter('inspired');
-const goal = chapter('goal');
+const about = chapter('do');
+const all = byDateDesc(await entries('writeups'));
+const writeups = all.filter((w) => w.data.type !== 'tool');
+const tools = all.filter((w) => w.data.type === 'tool');
+const certs = byDateDesc(await entries('certifications')).filter((c) => c.data.status === 'earned');
 
-const writeups = byDateDesc(await entries('writeups'));
-const articles = byDateDesc(await entries('articles'));
-const roadmap = byDateAsc(await entries('roadmap'));
-const certs = byDateDesc(await entries('certifications')).sort(
-  (a, b) => Number(b.data.status === 'earned') - Number(a.data.status === 'earned'),
-);
-const skills = (await entries('skills')).sort((a, b) => a.data.order - b.data.order);
-const education = byStartDesc(await entries('education'));
-const experience = byStartDesc(await entries('experience'));
-const competitions = byDateDesc(await entries('competitions'));
-const community = byStartDesc(await entries('community'));
-const stats = await entries('stats');
+// Put your own images in these folders; no code change needed.
+const pick = (files: Record<string, { default: ImageMetadata }>) => Object.entries(files).map(([path, m]) => ({ name: path.split('/').pop()!.split('.')[0], img: m.default }));
+const photos = pick(import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,png,webp}', { eager: true }));
+const art = pick(import.meta.glob<{ default: ImageMetadata }>('../assets/cards/*.{jpg,jpeg,png,webp}', { eager: true }));
 
-const hasGoal = !!goal || roadmap.length > 0;
-const hasWork = writeups.length > 0 || articles.length > 0;
-const hasProof = [certs, skills, education, experience, competitions, community, stats].some((l) => l.length > 0);
-
-const earned = certs.filter((c) => c.data.status === 'earned').length;
-const proofBits = [
-  certs.length && `${certs.length} ${certs.length === 1 ? 'certification' : 'certifications'}`,
-  experience.length && `${experience.length} experience`,
-  competitions.length && `${competitions.length} ${competitions.length === 1 ? 'competition' : 'competitions'}`,
-  community.length && 'community',
-  skills.length && 'skills',
-  education.length && 'education',
-].filter(Boolean) as string[];
-
-const tone = ['color', 'tint', 'bw'].includes(site.storyImage.tone) ? site.storyImage.tone : 'color';
+const cards = [
+  { id: 'do', title: about?.title ?? 'What I do', line: 'Cloud security and digital forensics', focus: '60% 25%' },
+  { id: 'writeups', title: 'Writeups', line: 'Labs and case files', focus: '20% 70%' },
+  { id: 'projects', title: 'Projects', line: 'Things I have built', focus: '90% 40%' },
+  { id: 'certs', title: 'Certificates', line: 'What I have completed', focus: '55% 55%' },
+  { id: 'contact', title: 'Contact', line: 'Email and profiles', focus: '10% 30%' },
+].map((c) => ({ ...c, img: art.find((a) => a.name === c.id)?.img }));
 ---
-<Base wide intro>
-  <div class="hero-wrap">
-    <Hero />
+<Base intro wide>
+  <div class="home">
+    <section class="top">
+      <div>
+        <h1 aria-label={site.name}>
+          {site.name.split(' ').map((word, w) => (<><span class="word" aria-hidden="true">{[...word].map((c, i) => <span style={`--i:${w * 5 + i}`}>{c}</span>)}</span>{' '}</>))}
+        </h1>
+        <p>{about?.body[0]}</p>
+      </div>
+      <div class="photos">
+        {photos.length
+          ? photos.map((p) => <Image src={p.img} alt={site.portrait.alt} width={480} height={480} />)
+          : <img src={`/img/hero-${site.portrait.tone}.png`} alt={site.portrait.alt} />}
+      </div>
+    </section>
+
+    <nav class="rail" aria-label="Sections">
+      <div class="track">
+        {[0, 1].map((copy) => cards.map((c) => (
+          <a class:list={['card', { copy }]} href={`#${c.id}`} aria-hidden={copy ? 'true' : undefined} tabindex={copy ? -1 : undefined}>
+            <Image src={c.img ?? mountain} alt="" width={640} style={`object-position:${c.focus}`} />
+            <strong>{c.title}</strong><span>{c.line}</span>
+          </a>
+        )))}
+      </div>
+    </nav>
+    <small class="credit">Mountain photo by <a href="https://unsplash.com/@podders?utm_source=unsplash&utm_medium=referral">Andrews Art</a> on <a href="https://unsplash.com/?utm_source=unsplash&utm_medium=referral">Unsplash</a></small>
   </div>
 
-  <Highlights />
-
-  <div class="chapters">
-    {doCh && (
-      <Reveal id="do" title={doCh.title} highlight={doCh.highlight}>
-        {doCh.body.map((p) => <p>{p}</p>)}
-        <DitherImage src={`/img/hero-${site.portrait.tone}.png`} alt={site.portrait.alt} width={336} height={448} />
-      </Reveal>
-    )}
-
-    {inspired && (
-      <Reveal id="inspired" title={inspired.title} highlight={inspired.highlight}>
-        {inspired.body.map((p) => <p>{p}</p>)}
-        {inspired.image === 'story' && (
-          <div class="story-image">
-            <DitherImage src={`/img/mountain-${tone}.png`} alt={site.storyImage.alt} width={352} height={264} />
-          </div>
-        )}
-      </Reveal>
-    )}
-
-    {hasGoal && (
-      <Reveal id="goal" title={goal?.title ?? "Where I'm headed"} highlight={goal?.highlight}>
-        {goal?.body.map((p) => <p>{p}</p>)}
-        {roadmap.length > 0 && (
-          <ol class="card-list">
-            {roadmap.map((r) => (
-              <li>
-                <Card title={r.data.title} meta={fmtMonth(r.data.date)}>
-                  <span class="status">{statusLabel(r.data.status)}</span>
-                  {r.data.note && <p class="note">{r.data.note}</p>}
-                </Card>
-              </li>
-            ))}
-          </ol>
-        )}
-      </Reveal>
-    )}
-
-    {hasWork && (
-      <Reveal
-        id="work"
-       
-        title="The work"
-        highlight={`${writeups.length + articles.length} ${writeups.length + articles.length === 1 ? 'piece' : 'pieces'}, from case files to research.`}
-      >
-        {writeups.length > 0 && (
-          <ul class="work-list">
-            {writeups.map((w) => (
-              <li>
-                <a class="work-item" href={`/writing/${w.id}`} aria-label={w.data.title}>
-                  <span class="work-title" data-scramble aria-hidden="true">{w.data.title}</span>
-                  <span class="work-meta">{fmtDay(w.data.date)} · {domainLabel(w.data.domain)} · {w.data.platform}</span>
-                  <span class="work-summary">{w.data.summary}</span>
-                  <span class="work-more">Read the full case file →</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-        {articles.length > 0 && (
-          <ul class="work-list">
-            {articles.map((a) => (
-              <li>
-                <a class="work-item" href={a.data.url} aria-label={a.data.title}>
-                  <span class="work-title" data-scramble aria-hidden="true">{a.data.title}</span>
-                  <span class="work-meta">{[fmtDay(a.data.date), a.data.venue].filter(Boolean).join(' · ')}</span>
-                  <span class="work-summary">{a.data.summary}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-        {writeups.length > 0 && <p class="all"><a href="/writing">All writing →</a></p>}
-      </Reveal>
-    )}
-
-    {hasProof && (
-      <Reveal id="proof" title="The proof" highlight={proofBits.join(' · ') || 'Credentials and experience.'}>
-        {certs.length > 0 && (
-          <section class="group">
-            <h3>Certifications</h3>
-            <div class="card-grid">
-              {certs.map((c) => (
-                <Card title={c.data.name} meta={[c.data.issuer, fmtMonth(c.data.date)].filter(Boolean).join(' · ')}>
-                  <span class="status">{statusLabel(c.data.status)}</span>
-                  {c.data.verifyUrl && <p class="note"><a href={c.data.verifyUrl} rel="noopener">Verify</a></p>}
-                </Card>
-              ))}
-            </div>
-          </section>
-        )}
-        {experience.length > 0 && (
-          <section class="group">
-            <h3>Experience</h3>
-            <div class="card-grid">
-              {experience.map((x) => (
-                <Card title={x.data.title} meta={`${x.data.org} · ${fmtRange(x.data.start, x.data.end)}`}>
-                  {x.data.description}
-                </Card>
-              ))}
-            </div>
-          </section>
-        )}
-        {competitions.length > 0 && (
-          <section class="group">
-            <h3>CTFs and competitions</h3>
-            <div class="card-grid">
-              {competitions.map((c) => (
-                <Card title={c.data.event} meta={[fmtDay(c.data.date), c.data.team].filter(Boolean).join(' · ')} href={c.data.url}>
-                  {c.data.result && <p class="line">{c.data.result}</p>}
-                  {c.data.note && <p class="line">{c.data.note}</p>}
-                </Card>
-              ))}
-            </div>
-          </section>
-        )}
-        {community.length > 0 && (
-          <section class="group">
-            <h3>Volunteering and community</h3>
-            <div class="card-grid">
-              {community.map((c) => (
-                <Card title={c.data.role} meta={`${c.data.org} · ${fmtRange(c.data.start, c.data.end)}`} href={c.data.url}>
-                  {c.data.description}
-                </Card>
-              ))}
-            </div>
-          </section>
-        )}
-        {skills.length > 0 && (
-          <section class="group">
-            <h3>Skills</h3>
-            <div class="card-grid">
-              {skills.map((s) => (
-                <Card title={s.data.group}>
-                  <TagList items={s.data.items} label={s.data.group} />
-                </Card>
-              ))}
-            </div>
-          </section>
-        )}
-        {education.length > 0 && (
-          <section class="group">
-            <h3>Education</h3>
-            <div class="card-grid">
-              {education.map((e) => (
-                <Card title={e.data.degree} meta={`${e.data.school} · ${fmtRange(e.data.start, e.data.end, 'year')}`}>
-                  {e.data.note}
-                </Card>
-              ))}
-            </div>
-          </section>
-        )}
-      </Reveal>
-    )}
-  </div>
+  {cards.map((c) => (
+    <dialog class="reader" id={`r-${c.id}`} aria-label={c.title}>
+      <div class="side"><h2>{c.title}</h2><button type="button" data-back>← Back</button></div>
+      <div class="story">
+        {c.id === 'do' && about?.body.map((p) => <p>{p}</p>)}
+        {c.id === 'writeups' && (writeups.length ? <ul>{writeups.map((w) => <li><a href={`/writing/${w.id}`}>{w.data.title}</a> <time>{fmtDay(w.data.date)}</time></li>)}</ul> : <p>No writeups published yet.</p>)}
+        {c.id === 'projects' && <ul><li><a href="https://github.com/zaki-c2/portfolio">This portfolio</a>: built with Astro, hosted on Cloudflare Workers.</li>{tools.map((w) => <li><a href={`/writing/${w.id}`}>{w.data.title}</a></li>)}</ul>}
+        {c.id === 'certs' && <ul>{certs.map((x) => <li>{x.data.name}, {x.data.issuer} <time>{fmtDay(x.data.date)}</time></li>)}</ul>}
+        {c.id === 'contact' && <Socials />}
+      </div>
+      <div class="pic"><Image src={c.img ?? photos[0]?.img ?? mountain} alt="" width={900} style={`object-position:${c.focus}`} /></div>
+    </dialog>
+  ))}
 </Base>
 
 <style>
-  .hero-wrap {
-    padding-bottom: var(--space-3);
-  }
+  .home { height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); padding: clamp(1rem, 4vh, 3rem) clamp(1rem, 4vw, 4rem) 0; }
+  h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 5.5rem); }
+  .top p { max-width: 32rem; margin: var(--space-2) 0 0; }
+  .word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; }
+  .word span { display: inline-block; animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 40ms) backwards; }
+  @keyframes rise { from { transform: translateY(120%); } }
+  .photos { position: relative; flex: none; width: min(30vh, 22vw); aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 1px solid var(--line); margin-right: 4vw; }
+  .photos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; transition: opacity 1s ease; }
+  .photos img ~ img { opacity: 0; }
+  .photos img ~ img.show { opacity: 1; }
 
-  .chapters {
-    display: grid;
-    gap: var(--space-3);
-    max-width: 60rem;
-    margin: var(--space-6) auto 0;
-  }
+  .rail { overflow: hidden; padding: 2.5rem 0; }
+  .track { display: flex; width: max-content; animation: drift 60s linear infinite; }
+  .rail:hover .track, .rail:focus-within .track { animation-play-state: paused; }
+  @keyframes drift { to { transform: translateX(-50%); } }
+  .card { position: relative; flex: none; width: max(15rem, 21vw); height: min(32vh, 20rem); margin-right: 0.75rem; display: flex; flex-direction: column; justify-content: flex-end; padding: var(--space-3); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: rgb(26 34 35 / 0.78); color: var(--text); text-decoration: none; transition: transform 0.4s ease; }
+  .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s ease; }
+  .card strong, .card span { position: relative; text-shadow: 0 1px 8px #000; }
+  .card strong { font-size: 1.35rem; }
+  .card:hover, .card:focus-visible { transform: scale(1.14); z-index: 2; }
+  .card:hover img, .card:focus-visible img { opacity: 0.7; }
+  .card:has(+ .card:hover), .card:hover + .card { transform: scale(0.9); }
+  .credit { text-align: right; padding: 0 var(--space-3) var(--space-2); color: var(--muted); }
+  .credit a { color: inherit; }
 
-  .chapters :global(p) {
-    max-width: 40rem;
-    margin: 0 0 var(--space-3);
-  }
+  .reader { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: var(--text); background: var(--bg); }
+  .reader[open] { display: grid; grid-template-columns: minmax(12rem, 22%) 1fr 34%; }
+  .side { border-right: 1px solid var(--line); padding: var(--space-5) var(--space-3); }
+  .side button { font: inherit; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; }
+  .story { padding: var(--space-5) var(--space-4); overflow-y: auto; }
+  .story li { margin-bottom: var(--space-2); }
+  .pic { min-height: 0; mask-image: linear-gradient(to right, transparent, #000 30%); }
+  .pic img { width: 100%; height: 100%; object-fit: cover; }
 
-  .story-image {
-    max-width: 44rem;
-    margin-top: var(--space-3);
+  @media (max-width: 44rem) {
+    .top { flex-direction: column-reverse; align-items: flex-start; gap: var(--space-2); }
+    .photos { width: min(22vh, 9rem); }
+    .rail { overflow-x: auto; scroll-snap-type: x mandatory; padding: var(--space-2); }
+    .track { animation: none; }
+    .card { width: 70vw; scroll-snap-align: center; }
+    .card:hover, .card:hover + .card, .card:has(+ .card:hover) { transform: none; }
+    .card img { opacity: 0.45; }
+    .copy { display: none; }
+    .reader[open] { grid-template-columns: 1fr; grid-template-rows: auto 1fr 28%; }
+    .side { border-right: 0; border-bottom: 1px solid var(--line); padding: var(--space-3); }
+    .pic { mask-image: linear-gradient(to bottom, transparent, #000 40%); }
   }
-
-  .group + .group {
-    margin-top: var(--space-4);
+  @media (prefers-reduced-motion: reduce) {
+    .word span, .track { animation: none; }
+    .rail { overflow-x: auto; }
+    .copy { display: none; }
   }
-
-  .group h3 {
-    margin: 0 0 var(--space-3);
-    font-size: 1rem;
-    color: var(--muted);
-  }
-
-  .note,
-  .line {
-    margin: 0.25rem 0 0 !important;
-    font-size: 0.875rem;
-  }
-
-  .work-list {
-    margin: 0 0 var(--space-3);
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: var(--space-2);
-  }
-
-  .work-item {
-    display: grid;
-    gap: 0.25rem;
-    padding: var(--space-3);
-    color: var(--text);
-    text-decoration: none;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
-  }
-
-  .work-item:hover,
-  .work-item:focus-visible {
-    border-color: var(--accent-deep);
-    background: var(--bg);
-  }
-
-  .work-title {
-    font-family: var(--font-heading);
-    font-size: var(--text-h3);
-    letter-spacing: 0.03em;
-  }
-
-  .work-meta {
-    color: var(--muted);
-    font-size: var(--text-sm);
-  }
-
-  .work-summary {
-    max-width: 40rem;
-  }
-
-  .work-more {
-    color: var(--link);
-    font-size: 0.875rem;
-  }
-
-  .all {
-    margin: 0;
-  }
+</style>
+<style is:global>
+  .page:has(.home) { height: 100dvh; min-height: 0; }
+  .page main:has(.home) { max-width: none; padding: 0; min-height: 0; }
+  html:has(.home) { overflow: hidden; }
+  /* very short screens may scroll, so nothing gets cut off */
+  @media (max-height: 34rem) { html:has(.home) { overflow: auto; } .page:has(.home) { height: auto; } }
 </style>
 
 <script>
-  // Hover scramble on work titles: a short ripple of glyphs that settles into the title.
-  const finePointer = matchMedia('(hover: hover)').matches;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const glyphs = '░▒▓#%&*+=/<>';
+  const readers = document.querySelectorAll<HTMLDialogElement>('.reader');
+  const sync = () => readers.forEach((d) => {
+    const want = d.id === `r-${location.hash.slice(1)}`;
+    if (want && !d.open) d.showModal();
+    if (!want && d.open) d.close();
+  });
+  const back = () => { history.replaceState(null, '', location.pathname); sync(); };
+  readers.forEach((d) => {
+    d.querySelector('[data-back]')!.addEventListener('click', back);
+    d.addEventListener('cancel', (e) => { e.preventDefault(); back(); });
+  });
+  addEventListener('hashchange', sync);
+  sync();
 
-  if (finePointer && !reduce) {
-    document.querySelectorAll<HTMLElement>('[data-scramble]').forEach((el) => {
-      const original = el.textContent ?? '';
-      let timer = 0;
-      const link = el.closest('a');
-      link?.addEventListener('pointerenter', () => {
-        cancelAnimationFrame(timer);
-        const t0 = performance.now();
-        const total = 520;
-        const tick = (now: number) => {
-          const p = Math.min(1, (now - t0) / total);
-          let out = '';
-          for (let i = 0; i < original.length; i++) {
-            const ch = original[i];
-            const settled = i / original.length < p;
-            out += ch === ' ' || settled ? ch : glyphs[Math.floor(Math.random() * glyphs.length)];
-          }
-          el.textContent = out;
-          if (p < 1) timer = requestAnimationFrame(tick);
-          else el.textContent = original;
-        };
-        timer = requestAnimationFrame(tick);
-      });
-    });
-  }
+  const shots = document.querySelectorAll('.photos img');
+  let n = 0;
+  if (shots.length > 1) setInterval(() => { shots[n].classList.remove('show'); n = (n + 1) % shots.length; if (n) shots[n].classList.add('show'); }, 5000);
 </script>

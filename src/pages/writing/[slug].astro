@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import ShareSheet from '../../components/ShareSheet.astro';
 import TagList from '../../components/TagList.astro';
 import { entries } from '../../lib/content';
 import { render as renderEntry } from 'astro:content';
@@ -41,6 +42,7 @@ const d = entry.data;
     <Content />
   </article>
 
+  <ShareSheet title={d.title} />
   <p class="back"><a href="/writing">← All writing</a></p>
 </Base>
 

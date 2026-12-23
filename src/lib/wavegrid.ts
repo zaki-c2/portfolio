@@ -111,7 +111,7 @@ function overrideVertexShader(vertexShader: string): string {
 export function createWaveGrid(container: HTMLElement, canvas: HTMLCanvasElement) {
     const gridSize = 40, vignette = false;
     const colorBase = "#7d8f99", colorHigh = "#e3eaea";
-    const waveAmplitude = 0.4, waveSpeed = 6, waveFrequency = 1.2, waveWidth = 3, waveMaxHeight = 0.4, waveJitter = 0.2;
+    const waveAmplitude = 0.15, waveSpeed = 6, waveFrequency = 1.2, waveWidth = 3, waveMaxHeight = 0.15, waveJitter = 0.05;
     const propsRef = { current: { colorBase, colorHigh, waveAmplitude, waveSpeed, waveFrequency, waveWidth, waveMaxHeight, waveJitter, autoAnimate: false } };
     const cubeWidth = 0.8;
     const cubeHeight = 3;
@@ -122,7 +122,7 @@ export function createWaveGrid(container: HTMLElement, canvas: HTMLCanvasElement
     const getSize = () => ({
       width: container.clientWidth || 1,
       height: container.clientHeight || 1,
-      pixelRatio: Math.min(window.devicePixelRatio, 2),
+      pixelRatio: Math.min(window.devicePixelRatio, 1.25),
     });
     let size = getSize();
 
@@ -257,7 +257,7 @@ export function createWaveGrid(container: HTMLElement, canvas: HTMLCanvasElement
       placingRandom = false;
       randomPointTimer = 0;
     };
-    canvas.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointermove", onPointerMove);
     const onPointerLeave = () => {
       mouse.set(0, 0);
       lastPoint = null;

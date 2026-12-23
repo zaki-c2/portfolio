@@ -1,0 +1,53 @@
+---
+const { title } = Astro.props;
+---
+<div class="share" data-title={title}>
+  <button type="button" class="open">Share</button>
+  <dialog aria-label="Share this writeup">
+    <div class="qr" role="img" aria-label="QR code for this page"></div>
+    <button type="button" data-do="copy">Copy link</button>
+    <button type="button" data-do="native">More options</button>
+    <nav></nav>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+</div>
+<script>
+  import qrcode from 'qrcode-generator';
+  document.querySelectorAll<HTMLElement>('.share').forEach((root) => {
+    const dialog = root.querySelector('dialog')!;
+    const url = location.origin + location.pathname;
+    const title = root.dataset.title ?? document.title;
+    const u = encodeURIComponent(url), t = encodeURIComponent(title);
+    const links = [
+      ['X', `https://twitter.com/intent/tweet?url=${u}&text=${t}`],
+      ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
+      ['WhatsApp', `https://wa.me/?text=${t}%20${u}`],
+      ['Telegram', `https://t.me/share/url?url=${u}&text=${t}`],
+      ['Email', `mailto:?subject=${t}&body=${u}`],
+    ];
+    root.querySelector('nav')!.innerHTML = links.map(([n, h]) => `<a href="${h}" target="_blank" rel="noopener noreferrer">${n}</a>`).join('');
+    root.querySelector('.open')!.addEventListener('click', () => {
+      const qr = qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      root.querySelector('.qr')!.innerHTML = qr.createSvgTag({ scalable: true, margin: 2 });
+      dialog.showModal();
+    });
+    const copy = root.querySelector<HTMLButtonElement>('[data-do="copy"]')!;
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(url); copy.textContent = 'Copied'; }
+      catch { copy.textContent = url; }
+    });
+    const native = root.querySelector<HTMLButtonElement>('[data-do="native"]')!;
+    native.hidden = !navigator.share;
+    native.addEventListener('click', () => navigator.share({ title, url }).catch(() => {}));
+  });
+</script>
+<style is:global>
+  .share button { font: inherit; color: var(--text); background: none; border: 1px solid var(--line); border-radius: 4px; padding: 0.5rem 1rem; cursor: pointer; }
+  .share dialog { width: min(20rem, 90vw); color: var(--text); background: rgb(26 34 35 / 0.88); backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: 8px; padding: var(--space-4); }
+  .share dialog[open] { display: grid; gap: var(--space-2); }
+  .share dialog::backdrop { background: rgb(8 12 13 / 0.6); }
+  .share .qr { width: 11rem; margin: 0 auto; background: #fff; }
+  .share nav { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-3); }
+</style>

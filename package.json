@@ -16,6 +16,7 @@
     "@fontsource/schibsted-grotesk": "^5.3.1",
     "@tabler/icons": "^3.61.0",
     "astro": "^7.4.14",
+    "qrcode-generator": "^2.0.4",
     "simple-icons": "^16.41.0",
     "three": "^0.188.0"
   },
