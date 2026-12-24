@@ -209,6 +209,13 @@ const cards = [
     .view { height: 100vh; }
     @media (max-width: 48rem) { .home { --h: 6.5rem; } .photos { width: 6rem; } }
   }
+  @media (max-width: 48rem) and (prefers-reduced-motion: no-preference) {
+    .home { height: 135svh; }
+    .card { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 40ms); }
+    .folder { transition: transform 0.4s ease; }
+    .top p, .links, .photos, .cue { transition: opacity 0.25s ease, visibility 0.25s; }
+    .view.landed .card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
 </style>
 <style is:global>
   /* still scrolls, just without the bar */
@@ -243,14 +250,22 @@ const cards = [
   const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 34rem)');
   const end = () => document.documentElement.scrollHeight - innerHeight;
   let p = 0, landedAt = 0, last = 0, line = 0, queued = false;
+  const phone = matchMedia('(max-width: 48rem)');
+  let out = false;
   const update = () => {
     queued = false;
-    p = still.matches || end() <= 0 ? 1 : Math.min(1, Math.max(0, scrollY / end()));
-    document.documentElement.style.setProperty('--p', p.toFixed(4));
+    const max = end();
+    const fixed = still.matches || max <= 0;
+    // phones: one smooth CSS animation instead of redrawing on every scroll tick
+    if (phone.matches) { out = scrollY > (out ? 8 : 24); p = fixed || out ? 1 : 0; }
+    else p = fixed ? 1 : Math.min(1, Math.max(0, scrollY / max));
+    const value = p.toFixed(3);
+    const root = document.documentElement.style;
+    if (root.getPropertyValue('--p') !== value) root.setProperty('--p', value);
     view.classList.toggle('landed', p >= 0.85);
     view.classList.toggle('started', p > 0.04);
-    if (p >= 0.99) landedAt ||= performance.now();
-    else if (p < 0.95) { landedAt = 0; egg.textContent = ''; }
+    if (fixed || scrollY >= max - 8) landedAt ||= performance.now();
+    else if (scrollY < max * 0.9) { landedAt = 0; egg.textContent = ''; }
   };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   addEventListener('scroll', queue, { passive: true });

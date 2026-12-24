@@ -22,5 +22,7 @@ const { full = false } = Astro.props;
   .two { animation-duration: 150s; animation-direction: alternate-reverse; }
   @keyframes drift { from { transform: translateX(-8%); } to { transform: translateX(8%); } }
   @media (max-width: 44rem) { .scrim { background: linear-gradient(to bottom, rgb(16 21 22 / 0.35), rgb(16 21 22 / 0.8) 45%, var(--bg)); } }
+  /* moving mist is costly on phones */
+  @media (max-width: 48rem) { .mist { animation: none; } }
   @media (prefers-reduced-motion: reduce) { .mist { animation: none; } }
 </style>
