@@ -15,9 +15,30 @@
   "email": "zakisyed1@proton.me",
   "discord": "",
   "socials": [
-    { "label": "GitHub", "handle": "zaki-c2", "url": "https://github.com/zaki-c2" },
-    { "label": "LinkedIn", "handle": "zaki-syed", "url": "https://www.linkedin.com/in/zaki-syed-315468399" },
-    { "label": "Instagram", "handle": "zaki.c2", "url": "https://www.instagram.com/zaki.c2/" },
-    { "label": "TryHackMe", "handle": "zaki.", "url": "https://tryhackme.com/p/zaki." }
+    {
+      "label": "GitHub",
+      "handle": "zaki-c2",
+      "url": "https://github.com/zaki-c2"
+    },
+    {
+      "label": "LinkedIn",
+      "handle": "zaki-syed",
+      "url": "https://www.linkedin.com/in/zaki-syed-315468399"
+    },
+    {
+      "label": "Instagram",
+      "handle": "zaki.c2",
+      "url": "https://www.instagram.com/zaki.c2/"
+    },
+    {
+      "label": "TryHackMe",
+      "handle": "zaki.",
+      "url": "https://tryhackme.com/p/zaki."
+    },
+    {
+      "label": "Discord",
+      "handle": "Zak",
+      "url": "https://discordapp.com/users/1167420371893506049"
+    }
   ]
 }

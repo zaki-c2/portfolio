@@ -31,6 +31,7 @@ const cards = [
 ---
 <Base intro wide>
   <div class="home">
+    <div class="view">
     <section class="top">
       <div>
         <h1 aria-label={site.name}>
@@ -41,21 +42,24 @@ const cards = [
       </div>
       <div class="photos">
         {photos.length
-          ? photos.map((p) => <Image src={p.img} alt={site.portrait.alt} width={480} height={480} />)
+          ? photos.map((p) => <Image src={p.img} alt={site.name} width={480} height={480} />)
           : <img src={`/img/hero-${site.portrait.tone}.png`} alt={site.portrait.alt} />}
       </div>
     </section>
 
-    <nav class="rail" aria-label="Sections">
-      <div class="track">
-        {[0, 1].map((copy) => cards.map((c) => (
-          <a class:list={['card', { copy }]} href={`#${c.id}`} aria-hidden={copy ? 'true' : undefined} tabindex={copy ? -1 : undefined}>
-            <Image src={c.img ?? mountain} alt="" width={640} style={`object-position:${c.focus}`} />
-            <strong>{c.title}</strong><span>{c.line}</span>
-          </a>
-        )))}
-      </div>
+    <nav class="deck" aria-label="Sections">
+      {cards.map((c, n) => (
+        <a class="card" href={`#${c.id}`} style={`--i:${n};--r:${[-5, -1.5, 1.5, 5][n]}deg`}>
+          <Image src={c.img ?? mountain} alt="" width={640} style={`object-position:${c.focus}`} />
+          <em>0{n + 1}</em><strong>{c.title}</strong><span>{c.line}</span><b aria-hidden="true">→</b>
+        </a>
+      ))}
     </nav>
+    <div class="folder" aria-hidden="true"><span>FOLDER</span></div>
+    <button type="button" class="cue">Scroll or click to open the files <span aria-hidden="true">↓</span></button>
+    <p class="egg" aria-live="polite"></p>
+    <i class="ticks" aria-hidden="true"></i>
+    </div>
   </div>
 
   {cards.map((c) => {
@@ -101,7 +105,8 @@ const cards = [
 </Base>
 
 <style>
-  .home { height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-2); }
+  .home { height: 230svh; --h: min(26svh, 15rem); --f: 9rem; --b: 3.5rem; }
+  .view { position: sticky; top: 0; height: 100svh; overflow: clip; padding-top: 4.5rem; }
   .links { margin-top: var(--space-3); }
   .top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); padding: clamp(1rem, 4vh, 3rem) clamp(1rem, 4vw, 4rem) 0; }
   h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 5.5rem); }
@@ -114,17 +119,32 @@ const cards = [
   .photos img ~ img { opacity: 0; }
   .photos img ~ img.show { opacity: 1; }
 
-  .rail { overflow: hidden; margin: 0 4vw; padding: 1.4rem 0; border-block: 1px solid var(--line); }
-  .track { display: flex; width: max-content; animation: drift 60s linear infinite; }
-  .rail:hover .track, .rail:focus-within .track { animation-play-state: paused; }
-  @keyframes drift { to { transform: translateX(-50%); } }
-  .card { position: relative; flex: none; width: max(15rem, 23.5vw); height: min(23vh, 15rem); margin-right: 0.75rem; display: flex; flex-direction: column; justify-content: flex-end; padding: var(--space-3); border: 1px solid rgb(255 255 255 / 0.18); border-radius: 18px; overflow: hidden; background: linear-gradient(140deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03)); backdrop-filter: blur(10px) saturate(1.4); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), inset 0 -1px 12px rgb(255 255 255 / 0.06); color: var(--text); text-decoration: none; transition: transform 0.4s ease; }
+  .deck { position: absolute; left: 4vw; right: 4vw; bottom: var(--b); display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .card { --t: clamp(0, (var(--p, 0) - 0.05 - var(--i) * 0.05) / 0.65, 1); --drop: calc(var(--b) + var(--h) * 0.6 - var(--f)); position: relative; height: var(--h); display: flex; flex-direction: column; justify-content: flex-end; padding: var(--space-3); border: 1px solid rgb(227 234 234 / 0.3); border-radius: 14px; overflow: hidden; background: linear-gradient(rgb(34 46 50 / 0.94), rgb(9 14 16 / 0.82)); box-shadow: 0 12px 30px rgb(0 0 0 / 0.4); color: var(--text); text-decoration: none;
+    transform: translate(calc((1 - var(--t)) * (1.5 - var(--i)) * 45%), calc((1 - var(--t)) * var(--drop))) rotate(calc((1 - var(--t)) * var(--r))); transition: translate 0.25s ease; }
+  .card::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, #f4f6f7, #7d888c 45%, transparent); }
+  .card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, rgb(227 234 234 / 0.14) 50%, transparent 60%) 150% 0 / 300% 100% no-repeat; transition: background-position 0.7s ease; pointer-events: none; }
+  .view.landed .card { backdrop-filter: blur(8px); }
   .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s ease; }
-  .card strong, .card span { position: relative; text-shadow: 0 1px 8px #000; }
-  .card strong { font-size: 1.35rem; }
-  .card:hover, .card:focus-visible { transform: scale(1.14); z-index: 2; }
-  .card:hover img, .card:focus-visible img { opacity: 0.7; }
-  .card:has(+ .card:hover), .card:hover + .card { transform: scale(0.9); }
+  .card em, .card strong, .card span, .card b { position: relative; z-index: 1; text-shadow: 0 1px 8px #000; }
+  .card em { position: absolute; top: var(--space-2); left: var(--space-3); font: 0.75rem var(--font-mono); color: var(--muted); }
+  .card strong { position: absolute; top: 2.1rem; left: var(--space-3); font-size: 1.25rem; }
+  .card b { position: absolute; top: var(--space-2); right: var(--space-3); opacity: 0; transition: opacity 0.25s; }
+  .card:hover, .card:focus-visible { translate: 0 -6px; }
+  .card:hover::after { background-position: -50% 0; }
+  .card:hover img, .card:focus-visible img { opacity: 0.45; }
+  .card:hover b, .card:focus-visible b { opacity: 1; }
+  .folder { position: absolute; left: 3vw; right: 3vw; bottom: 0; height: var(--f); z-index: 2; border-radius: 16px 16px 0 0; background: linear-gradient(#141d20, #0a0f11); box-shadow: 0 -14px 26px rgb(0 0 0 / 0.55), inset 0 14px 20px rgb(0 0 0 / 0.45); transform: translateY(calc(clamp(0, (var(--p, 0) - 0.4) / 0.45, 1) * 130%)); }
+  .folder::before { content: ''; position: absolute; inset: 0 16px auto; height: 1px; background: linear-gradient(90deg, transparent, #e8eef0 20%, #7d888c 60%, transparent); }
+  .folder span { position: absolute; bottom: 100%; left: 1.5rem; padding: 0.3rem 1rem; border-radius: 8px 8px 0 0; background: #141d20; border-top: 1px solid #aeb9bc; font: 0.75rem var(--font-mono); color: var(--muted); }
+  .cue { position: absolute; left: 50%; bottom: 2rem; z-index: 3; translate: -50% 0; white-space: nowrap; font: 0.875rem var(--font-mono); color: var(--text); background: rgb(227 234 234 / 0.08); border: 1px solid rgb(227 234 234 / 0.4); border-radius: 999px; padding: 0.6rem 1.25rem; cursor: pointer; opacity: calc(1 - var(--p, 0) * 25); }
+  .view.started .cue { visibility: hidden; }
+  .cue span { display: inline-block; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: translateY(4px); } }
+  .egg { position: absolute; left: 0; right: 0; bottom: 1.9rem; z-index: 3; margin: 0; text-align: center; font: 0.75rem var(--font-mono); color: var(--muted); transition: opacity 0.4s; }
+  .ticks { position: absolute; inset: 4.75rem 0.75rem 0.75rem; pointer-events: none; --c: rgb(227 234 234 / 0.35); background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 14px 1px, linear-gradient(var(--c), var(--c)) 0 0 / 1px 14px, linear-gradient(var(--c), var(--c)) 100% 0 / 14px 1px, linear-gradient(var(--c), var(--c)) 100% 0 / 1px 14px,
+    linear-gradient(var(--c), var(--c)) 0 100% / 14px 1px, linear-gradient(var(--c), var(--c)) 0 100% / 1px 14px, linear-gradient(var(--c), var(--c)) 100% 100% / 14px 1px, linear-gradient(var(--c), var(--c)) 100% 100% / 1px 14px; background-repeat: no-repeat; }
 
   .reader { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: var(--text); background: var(--bg); }
   .reader[open] { display: grid; grid-template-columns: minmax(12rem, 22%) 1fr 34%; }
@@ -145,32 +165,58 @@ const cards = [
   .pic { min-height: 0; mask-image: linear-gradient(to right, transparent, #000 30%); }
   .pic img { width: 100%; height: 100%; object-fit: cover; }
 
-  @media (max-width: 44rem) {
+  @media (max-width: 48rem) {
     .top { flex-direction: column-reverse; align-items: flex-start; gap: var(--space-2); }
-    .photos { width: min(22vh, 9rem); }
-    .rail { overflow-x: auto; scroll-snap-type: x mandatory; padding: var(--space-2); }
-    .track { animation: none; }
-    .card { width: 70vw; scroll-snap-align: center; }
-    .card:hover, .card:hover + .card, .card:has(+ .card:hover) { transform: none; }
-    .card img { opacity: 0.45; }
-    .copy { display: none; }
+    .photos { width: min(18svh, 8rem); }
+    .top p, .links, .photos { opacity: calc(1 - var(--p, 0) * 1.8); }
+    h1 { transform-origin: left top; }
+    .top > div:first-child { display: contents; }
+    .top h1 { order: 1; } .top p { order: -1; } .links { order: -2; }
+    .view.landed .top p, .view.landed .links, .view.landed .photos { visibility: hidden; }
+    .view.landed h1 { transform: translateY(calc(-1 * var(--lift, 0px))) scale(0.6); }
+    h1 { transition: transform 0.35s ease; }
+    .home { --h: 18svh; --f: 6rem; }
+    .deck { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .card { padding: var(--space-2); --drop: calc(var(--b) + var(--h) * 1.6 + 0.75rem - var(--f)); transform: translate(calc((1 - var(--t)) * 30%), calc((1 - var(--t)) * var(--drop))) rotate(calc((1 - var(--t)) * var(--r))); }
+    .card:nth-child(even) { transform: translate(calc((1 - var(--t)) * -30%), calc((1 - var(--t)) * var(--drop))) rotate(calc((1 - var(--t)) * var(--r))); }
+    .card:nth-child(n + 3) { --drop: calc(var(--b) + var(--h) * 0.6 - var(--f)); }
+    .card strong { left: var(--space-2); font-size: 1rem; }
+    .card em { left: var(--space-2); }
+    .cue { font-size: 0.75rem; }
     .reader[open] { grid-template-columns: 1fr; grid-template-rows: auto 1fr 28%; }
     .side { border-right: 0; border-bottom: 1px solid var(--line); padding: var(--space-3); }
-    .rail { margin: 0; }
     .pic { mask-image: linear-gradient(to bottom, transparent, #000 40%); }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .word span, .track { animation: none; }
-    .rail { overflow-x: auto; }
-    .copy { display: none; }
+  /* reduced motion or very short screens: no scroll track, cards already landed */
+  @media (prefers-reduced-motion: reduce), (max-height: 34rem) {
+    .home { height: auto; }
+    .view { position: static; height: auto; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-4); padding-bottom: 4rem; }
+    .deck { position: static; margin: 0 4vw; }
+    .card { transform: none !important; }
+    .folder, .cue { display: none; }
+    .word span { animation: none; }
+  }
+  /* descriptions stay hidden until the files are out, so the folder edge never slices them */
+  .card span { transition: opacity 0.3s; }
+  .view:not(.landed) .card span { opacity: 0; }
+  /* older iPhones (Safari 15) */
+  .view.landed .card { -webkit-backdrop-filter: blur(8px); }
+  .pic { -webkit-mask-image: linear-gradient(to right, transparent, #000 30%); }
+  @media (max-width: 48rem) { .pic { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40%); } }
+  @supports not (overflow: clip) { .view { overflow: hidden; } }
+  @supports not (height: 1svh) {
+    .home { height: 230vh; --h: 15rem; }
+    .view { height: 100vh; }
+    @media (max-width: 48rem) { .home { --h: 6.5rem; } .photos { width: 6rem; } }
   }
 </style>
 <style is:global>
-  .page:has(.home) { height: 100dvh; min-height: 0; }
-  .page main:has(.home) { max-width: none; padding: 0; min-height: 0; }
-  html:has(.home) { overflow: hidden; }
-  /* very short screens may scroll, so nothing gets cut off */
-  @media (max-height: 34rem) { html:has(.home) { overflow: auto; } .page:has(.home) { height: auto; } }
+  /* still scrolls, just without the bar */
+  html:has(.home) { scrollbar-width: none; }
+  html:has(.home)::-webkit-scrollbar { display: none; }
+  .page:has(.home) > .site-header { position: fixed; inset: 0 0 auto; z-index: 5; border: 0; }
+  .page main:has(.home) { max-width: none; padding: 0; }
+  .page:has(.home) > footer { position: fixed; inset: auto 0 0; z-index: 4; opacity: var(--p, 0); }
 </style>
 
 <script>
@@ -191,4 +237,53 @@ const cards = [
   const shots = document.querySelectorAll('.photos img');
   let n = 0;
   if (shots.length > 1) setInterval(() => { shots[n].classList.remove('show'); n = (n + 1) % shots.length; if (n) shots[n].classList.add('show'); }, 5000);
+
+  const view = document.querySelector<HTMLElement>('.view')!;
+  const egg = view.querySelector<HTMLElement>('.egg')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 34rem)');
+  const end = () => document.documentElement.scrollHeight - innerHeight;
+  let p = 0, landedAt = 0, last = 0, line = 0, queued = false;
+  const update = () => {
+    queued = false;
+    p = still.matches || end() <= 0 ? 1 : Math.min(1, Math.max(0, scrollY / end()));
+    document.documentElement.style.setProperty('--p', p.toFixed(4));
+    view.classList.toggle('landed', p >= 0.85);
+    view.classList.toggle('started', p > 0.04);
+    if (p >= 0.99) landedAt ||= performance.now();
+    else if (p < 0.95) { landedAt = 0; egg.textContent = ''; }
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  update();
+  const open = () => scrollTo({ top: end(), behavior: 'smooth' });
+  const deck = view.querySelector('.deck')!;
+  deck.addEventListener('focusin', () => { if (p < 0.85) open(); });
+  // a tucked card pulls the files out first; a landed card opens
+  deck.addEventListener('click', (e) => { if (p < 0.85) { e.preventDefault(); open(); } });
+  view.querySelector('.cue')!.addEventListener('click', open);
+
+  const lines = [
+    "you're at the bottom. you can click one now.",
+    "still scrolling? the cards aren't going back in.",
+    "there's nothing below this line. seriously.",
+    'your scroll wheel works. confirmed.',
+    "this isn't an infinite feed. pick a file.",
+    "the mountain doesn't get taller if you keep going.",
+    'bold move. still zero pixels left.',
+    "alright, now you're just checking for easter eggs.",
+    'fine. you found the bottom. congrats.',
+  ];
+  const push = () => {
+    const now = performance.now();
+    if (!landedAt || now - landedAt < 1000 || now - last < 1700 || document.querySelector('dialog[open]')) return;
+    last = now;
+    egg.style.opacity = '0';
+    setTimeout(() => { egg.textContent = lines[line++ % lines.length]; egg.style.opacity = '1'; }, 250);
+  };
+  let y = 0;
+  addEventListener('wheel', (e) => { if (e.deltaY > 0) push(); }, { passive: true });
+  addEventListener('touchstart', (e) => { y = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchmove', (e) => { if (y - e.touches[0].clientY > 40) push(); }, { passive: true });
+  addEventListener('keydown', (e) => { if (e.target === document.body && ['ArrowDown', 'PageDown', ' '].includes(e.key)) push(); });
 </script>

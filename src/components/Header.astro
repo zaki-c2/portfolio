@@ -6,6 +6,7 @@ import Logo from './Logo.astro';
   <a class="mark" href="/" aria-label={`${site.name}, home`}>
     <Logo size={34} />
   </a>
+  <p class="status">KA · UTC+5:30 · LEARNING</p>
 </header>
 
 <style>
@@ -29,25 +30,7 @@ import Logo from './Logo.astro';
     color: var(--highlight);
   }
 
-  .menu-button {
-    font: inherit;
-    font-size: var(--text-sm);
-    color: var(--link);
-    background: none;
-    border: 1px solid var(--accent-deep);
-    border-radius: 4px;
-    padding: 0.35rem 0.9rem;
-    cursor: pointer;
-    transition: color 0.2s ease, border-color 0.2s ease;
-  }
-
-  .menu-button:hover,
-  .menu-button:focus-visible {
-    color: var(--highlight);
-    border-color: var(--highlight);
-  }
-
-  .menu-button:active {
-    transform: scale(0.97);
-  }
+  .status { margin: 0; font-size: 0.75rem; letter-spacing: 0.06em; color: var(--muted); }
+  .mark { mask-image: linear-gradient(110deg, #000 40%, rgb(0 0 0 / 0.35) 50%, #000 60%); mask-size: 300% 100%; mask-position: 100% 0; transition: mask-position 0.7s ease; }
+  .mark:hover { mask-position: 0 0; }
 </style>
