@@ -17,6 +17,8 @@ interface Props {
   intro?: boolean;
 }
 const { title, description = `${site.name}: ${site.focus.trim()}`, wide = false, intro = false } = Astro.props;
+// link previews need full addresses; change this if you get your own domain
+const origin = 'https://portfolio.zakisyed-b-a.workers.dev';
 const fullTitle = title ? `${title} · ${site.name}` : site.name;
 ---
 <!doctype html>
@@ -30,6 +32,14 @@ const fullTitle = title ? `${title} · ${site.name}` : site.name;
     <meta name="robots" content="noindex, nofollow" />
     <title>{fullTitle}</title>
     {description && <meta name="description" content={description} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, origin)} />
+    <meta property="og:image" content={`${origin}/og.jpg`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     {intro && (
       <script is:inline>
         try {
