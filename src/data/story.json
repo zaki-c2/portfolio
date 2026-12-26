@@ -2,11 +2,13 @@
   "chapters": [
     {
       "id": "do",
-      "title": "What I do",
-      "highlight": "Cloud security and digital forensics, learned by building and writing it up.",
+      "title": "Here's my story",
+      "highlight": "From Vice City to cloud security and forensics.",
       "body": [
-        "Hey! Zak here. I like knowing what actually happened: who logged in, what changed, what got left behind. I'm a BCA student learning cloud security and forensics.",
-        "This site is a running record of that work: case files, labs, and what I'm learning along the way."
+        "Growing up I had a PC, and I played Vice City on it. It eventually had to be sold, but I was still ahead of everyone in the computer labs.",
+        "What I really wanted was to be a commercial pilot. Money at home ruled that out. My friends took different paths, and I filled the loneliness with games and TV. Without planning to, I ended up with Watch Dogs and Mr. Robot, and I've wanted to learn cybersecurity ever since.",
+        "Forensics pulls me in because it's mystery-solving. Cloud, because I think big things are headed there.",
+        "So far I've finished TryHackMe's Pre Security path and built this site. I haven't done real work in the field yet; I'm studying, and building from here. In two or three years I want my degree, then experience, then a startup of my own."
       ],
       "draft": false
     },
