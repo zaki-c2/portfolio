@@ -3,6 +3,8 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import ShareSheet from '../components/ShareSheet.astro';
 import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import projects from '../data/projects.json';
 import Socials from '../components/Socials.astro';
 import site from '../data/site.json';
 import mountain from '../assets/mountain.jpg';
@@ -20,6 +22,7 @@ const certs = byDateDesc(await entries('certifications')).filter((c) => c.data.s
 const pick = (files: Record<string, { default: ImageMetadata }>) => Object.entries(files).map(([path, m]) => ({ name: path.split('/').pop()!.split('.')[0], img: m.default }));
 const photos = pick(import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,png,webp}', { eager: true }));
 const scans = pick(import.meta.glob<{ default: ImageMetadata }>('../assets/certs/*.{jpg,jpeg,png,webp}', { eager: true }));
+const shotsByName = pick(import.meta.glob<{ default: ImageMetadata }>('../assets/projects/*.{jpg,jpeg,png,webp}', { eager: true }));
 const art = pick(import.meta.glob<{ default: ImageMetadata }>('../assets/cards/*.{jpg,jpeg,png,webp}', { eager: true }));
 
 const cards = [
@@ -82,7 +85,7 @@ const cards = [
         {c.id === 'writeups' && (<>
           {notes.length === 0 && articles.length === 0 && <p>No writeups published yet.</p>}
           {notes.map((w, n) => (
-            <details name="writeups" open={n === 0}>
+            <details name="writeups" id={`note-${w.id}`} open={n === 0}>
               <summary>{w.data.title}</summary>
               <p><time>{fmtDay(w.data.date)}</time> {w.data.summary}</p>
               <w.Content />
@@ -96,7 +99,10 @@ const cards = [
             </details>
           ))}
         </>)}
-        {c.id === 'projects' && <ul><li><a href="https://github.com/zaki-c2/portfolio" target="_blank" rel="noopener noreferrer">This portfolio</a>: built with Astro, hosted on Cloudflare Workers.</li>{tools.map((w) => <li><a href="#writeups">{w.data.title}</a></li>)}</ul>}
+        {c.id === 'projects' && (<>
+          {projects.map((x) => <ProjectCard title={x.title} description={x.description} repo={x.repo} image={shotsByName.find((s) => s.name === x.image)?.img} writeup={notes.some((w) => w.id === x.writeup) ? x.writeup : undefined} />)}
+          {tools.map((w) => <ProjectCard title={w.data.title} description={w.data.summary} writeup={w.id} />)}
+        </>)}
       </div>
       {!list && <div class="pic"><Image src={c.img ?? photos[0]?.img ?? mountain} alt="" width={900} style={`object-position:${c.focus}`} /></div>}
     </dialog>
@@ -239,6 +245,11 @@ const cards = [
     d.addEventListener('cancel', (e) => { e.preventDefault(); back(); });
   });
   addEventListener('hashchange', sync);
+  // "Read writeup" opens that entry in the writeups panel
+  document.querySelectorAll<HTMLElement>('[data-note]').forEach((a) => a.addEventListener('click', () => {
+    const note = document.getElementById(`note-${a.dataset.note}`) as HTMLDetailsElement | null;
+    if (note) note.open = true;
+  }));
   sync();
 
   const shots = document.querySelectorAll('.photos img');

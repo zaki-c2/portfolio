@@ -1,0 +1,9 @@
+[
+  {
+    "title": "This portfolio",
+    "description": "The site you're on, built with Astro and hosted on Cloudflare Workers.",
+    "image": "portfolio",
+    "repo": "https://github.com/zaki-c2/portfolio",
+    "writeup": "building-this-portfolio"
+  }
+]

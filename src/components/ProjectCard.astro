@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+interface Props { title: string; description?: string; image?: ImageMetadata; repo?: string; demo?: string; writeup?: string }
+const { title, description, image, repo, demo, writeup } = Astro.props;
+---
+<article class="project">
+  {image && <Image src={image} alt={`Screenshot of ${title}`} width={800} />}
+  <div class="body">
+    <h3>{title}</h3>
+    {description && <p>{description}</p>}
+    <div class="actions">
+      {writeup && <a href="#writeups" data-note={writeup}>Read writeup →</a>}
+      {demo && <a href={demo} target="_blank" rel="noopener noreferrer">Live demo ↗</a>}
+      {repo && <a href={repo} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
+    </div>
+  </div>
+</article>
+<style>
+  .project { max-width: 34rem; margin-bottom: var(--space-4); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: linear-gradient(rgb(34 46 50 / 0.6), rgb(9 14 16 / 0.7)); box-shadow: inset 0 1px 0 rgb(232 238 240 / 0.45); }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-bottom: 1px solid var(--line); }
+  .body { padding: var(--space-3); }
+  h3 { margin: 0 0 var(--space-1); }
+  p { margin: 0 0 var(--space-3); color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid rgb(227 234 234 / 0.45); border-radius: 999px; background: rgb(227 234 234 / 0.07); color: var(--text); text-decoration: none; transition: background 0.2s, translate 0.2s; }
+  a:hover, a:focus-visible { background: rgb(227 234 234 / 0.18); translate: 0 -2px; }
+</style>
