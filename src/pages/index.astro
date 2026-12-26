@@ -126,6 +126,8 @@ const cards = [
   .photos img ~ img.show { opacity: 1; }
 
   .deck { position: absolute; left: 4vw; right: 4vw; bottom: var(--b); display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .deck { pointer-events: none; }
+  .card { pointer-events: auto; }
   .card { --t: clamp(0, (var(--p, 0) - 0.05 - var(--i) * 0.05) / 0.65, 1); --drop: calc(var(--b) + var(--h) * 0.6 - var(--f)); position: relative; height: var(--h); display: flex; flex-direction: column; justify-content: flex-end; padding: var(--space-3); border: 1px solid rgb(227 234 234 / 0.3); border-radius: 14px; overflow: hidden; background: linear-gradient(rgb(34 46 50 / 0.94), rgb(9 14 16 / 0.82)); box-shadow: 0 12px 30px rgb(0 0 0 / 0.4); color: var(--text); text-decoration: none;
     transform: translate(calc((1 - var(--t)) * (1.5 - var(--i)) * 45%), calc((1 - var(--t)) * var(--drop))) rotate(calc((1 - var(--t)) * var(--r))); transition: translate 0.25s ease; }
   .card::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, #f4f6f7, #7d888c 45%, transparent); }

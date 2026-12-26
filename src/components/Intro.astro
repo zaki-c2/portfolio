@@ -134,7 +134,7 @@ import { VIEWBOX, BOLT, CENTER } from '../lib/logo';
       });
 
     // Wait briefly for the heading font so the welcome line does not jump
-    await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]);
+    await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 300))]);
     if (skipped) return;
 
     const s = sheet.offsetWidth;
@@ -144,18 +144,18 @@ import { VIEWBOX, BOLT, CENTER } from '../lib/logo';
     await track(
       sheet.animate(
         [{ transform: `rotate(0deg) scale(${k0})` }, { transform: 'rotate(45deg) scale(1)' }],
-        { duration: 950, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'forwards' },
+        { duration: 500, easing: 'cubic-bezier(0.77, 0, 0.175, 1)', fill: 'forwards' },
       ),
     );
     if (skipped) return;
 
     // 2. A bolt of black cuts the pattern
-    await tween(280, (t) => 1 - Math.pow(1 - t, 3), (p) => sweep.setAttribute('width', String(p * 940)));
+    await tween(160, (t) => 1 - Math.pow(1 - t, 3), (p) => sweep.setAttribute('width', String(p * 940)));
     if (skipped) return;
     await track(
       center.animate(
         [{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'scale(1)' }],
-        { duration: 240, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'forwards' },
+        { duration: 140, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'forwards' },
       ),
     );
     if (skipped) return;
@@ -164,15 +164,15 @@ import { VIEWBOX, BOLT, CENTER } from '../lib/logo';
     await track(
       welcome.animate(
         [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
-        { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
+        { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
       ),
     );
-    await sleep(850);
+    await sleep(150);
     if (skipped) return;
 
     // 4. Out
     skipped = true;
-    await el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease', fill: 'forwards' }).finished;
+    await el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease', fill: 'forwards' }).finished;
     end(el);
   }
 </script>
